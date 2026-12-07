@@ -24,6 +24,7 @@ import {
   useAdminData,
   useMenus,
   useRanking,
+  useRankingSettings,
   useRankingState,
   type StoredVoucher,
   useStudentData,
@@ -36,6 +37,7 @@ import type { Account } from './nicknameRules'
 import './FestivalLive.css'
 import { useFold } from './adminFold'
 import { redeemAtBooth } from './voucherUse'
+import { grantsForRanking } from './jobGrant'
 
 /**
  * 교사 관리 파일: 학생들이 만든 함수(src/tasks/)를 실제 화면 흐름에 연결합니다.
@@ -524,18 +526,20 @@ export function RankingBoard() {
 export function AdminRankingSync() {
   const all = useAdminData(true)
   const { rows: ranking, loaded } = useRankingState()
+  const { includeJob, loaded: settingsLoaded } = useRankingSettings(true)
   useEffect(() => {
-    // 덮어쓰기 사고 막기: ① 지급 내역·계정·랭킹을 서버에서 다 읽기 전, ② 7번 학생 함수가 아직 없는 화면(예: 학생 코드가 안 합쳐진 시험 화면)에서는 저장하지 않습니다.
-    if (!all.grantsLoaded || !all.accountsLoaded || !loaded) return
+    // 덮어쓰기 사고 막기: ① 지급 내역·계정·랭킹·랭킹 설정을 서버에서 다 읽기 전, ② 7번 학생 함수가 아직 없는 화면(예: 학생 코드가 안 합쳐진 시험 화면)에서는 저장하지 않습니다.
+    if (!all.grantsLoaded || !all.accountsLoaded || !loaded || !settingsLoaded) return
     if (!safe(() => rankByTotalEarned(DEMO_GRANTS, 5).length > 0, false)) return
     // 9로 시작하는 학번(연습·선생님 체험용)은 랭킹에 넣지 않습니다(학생 상품 순위가 밀리지 않게).
-    const studentGrants = all.grants.filter((grant) => !grant.studentId.startsWith('9'))
+    // 알바 보상 코인은 운영진 스위치(기본: 뺌)에 따라 랭킹에서만 뺍니다. 간식 교환용 잔액과 학생 화면의 "모은 코인"은 그대로입니다.
+    const studentGrants = grantsForRanking(all.grants.filter((grant) => !grant.studentId.startsWith('9')), includeJob)
     const rows = safe(() => rankByTotalEarned(studentGrants, 10), []).map((row) => ({
       rank: row.rank,
       nickname: all.accounts.find((account) => account.studentId === row.studentId)?.nickname ?? '닉네임 없음',
       total: row.total,
     }))
     if (JSON.stringify(rows) !== JSON.stringify(ranking)) void saveRanking(rows).catch(() => undefined)
-  }, [all.grants, all.accounts, all.grantsLoaded, all.accountsLoaded, ranking, loaded])
+  }, [all.grants, all.accounts, all.grantsLoaded, all.accountsLoaded, ranking, loaded, includeJob, settingsLoaded])
   return null
 }

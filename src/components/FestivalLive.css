@@ -390,3 +390,8 @@ main > .live-id:not(.admin-lock) { margin-bottom: 18px; }
 .roster-files-fold .roster-files { border: 0; border-top: 1px dashed #d9cdc1; border-radius: 0; min-height: 0; max-height: 200px; }
 .roster-files-fold .live-reset { margin: 6px 12px 10px; min-height: 30px; padding: 4px 10px; font-size: 13px; }
 .roster-file, .roster-paste { align-content: start; }
+
+/* 코인 직접 지급: 종류 고르기와 랭킹 스위치 */
+.live-row .field select { width: 100%; box-sizing: border-box; min-height: 38px; padding: 6px 8px; border: 1px solid #d9cdc1; border-radius: 10px; background: #fff; font: inherit; color: #2b211d; }
+.admin-roster .grant-switch { display: block; margin: 12px 0 0; padding: 10px 12px; border: 1px dashed #d9cdc1; border-radius: 12px; line-height: 1.5; }
+.admin-roster .grant-switch small { display: block; margin-top: 2px; color: #8a786e; font-weight: 400; }

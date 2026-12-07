@@ -7,7 +7,10 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   onSnapshot,
+  orderBy,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -19,6 +22,7 @@ import {
 } from 'firebase/firestore'
 import { auth, db } from '../firebase'
 import { normalizeForCheck, type Account, type RosterEntry } from '../components/nicknameRules'
+import { isJobGrant, JOB_GRANT_ID, type GrantKind } from '../components/jobGrant'
 import { DEMO_MENUS } from '../tasks/fixtures'
 import type { CoinGrant, CoinRequest, SnackMenu, TaskVoucher } from '../tasks/taskTypes'
 
@@ -31,6 +35,9 @@ import type { CoinGrant, CoinRequest, SnackMenu, TaskVoucher } from '../tasks/ta
  *   nicknames/{닉네임키}              { studentId, uid }               중복 확인용
  *   students/{학번}/requests/{id}     코인 신청                         본인·운영진
  *   students/{학번}/grants/{id}       지급 내역                         본인 읽기·운영진
+ *                                     (알바 직접 지급은 id가 'job' 고정 = 학번당 1번)
+ *   adminLog/{id}                     직접 지급·취소 기록장(추가만 가능)    운영진만
+ *   settings/ranking                  { includeJob } 알바 코인을 랭킹에 넣을지 운영진만
  *   students/{학번}/vouchers/{코드}   교환권(코드 = 바코드 값)           본인·운영진
  *   public/ranking                    { rows: [{ rank, nickname, total }] } 모두 읽기
  *   settings/bannedWords              { words: [], allow: [] }         모두 읽기·운영진
@@ -308,16 +315,67 @@ export async function saveResolution(before: { requests: CoinRequest[]; grants: 
   await batch.commit()
 }
 
-/** 운영진이 학번으로 코인을 바로 지급합니다(알바 보상 등). 신청 없이 지급이라 requestId는 'direct'로 표시합니다. */
-export type DirectGrant = CoinGrant & { note?: string; at?: Timestamp | null }
+/**
+ * 운영진이 학번으로 코인을 바로 지급합니다. 신청 없이 지급이라 requestId는 'direct'로 표시합니다.
+ * kind: 'job'(알바 보상, 학번당 1번) / 'etc'(기타). by: 지급한 사람이 직접 적은 이름(운영진 계정은 하나라 로그인으로는 구분 못 함).
+ */
+export type DirectGrant = CoinGrant & { note?: string; at?: Timestamp | null; kind?: GrantKind; by?: string }
 
-export async function grantCoinsDirect(studentId: string, amount: number, note: string): Promise<void> {
-  await addDoc(collection(db, 'students', studentId, 'grants'), { requestId: 'direct', amount, note, at: serverTimestamp() })
+/**
+ * 직접 지급 + 기록장(adminLog) 한 줄을 한 번에 저장합니다(둘 다 되거나 둘 다 안 됨).
+ * 알바는 고정 이름(grants/job)이라 이미 있으면 보안 규칙이 막고, 그러면 기록장에도 안 남습니다.
+ */
+export async function grantCoinsDirect(studentId: string, amount: number, note: string, kind: GrantKind, by: string): Promise<void> {
+  const grants = collection(db, 'students', studentId, 'grants')
+  const batch = writeBatch(db)
+  batch.set(kind === 'job' ? doc(grants, JOB_GRANT_ID) : doc(grants), { requestId: 'direct', amount, note, kind, by, at: serverTimestamp() })
+  batch.set(doc(collection(db, 'adminLog')), { action: 'grant', studentId, amount, kind, note, by, at: serverTimestamp() })
+  await batch.commit()
 }
 
-/** 잘못 지급했을 때 직접 지급 기록 하나를 지웁니다(신청으로 받은 코인은 지울 수 없게 화면에서 막아 둠). */
-export async function cancelDirectGrant(studentId: string, grantId: string): Promise<void> {
-  await deleteDoc(doc(db, 'students', studentId, 'grants', grantId))
+/**
+ * 잘못 지급했을 때 직접 지급 하나를 지웁니다(신청으로 받은 코인은 지울 수 없게 화면에서 막아 둠).
+ * 지급은 지워져도 기록장에는 "취소" 한 줄이 남습니다. 알바를 취소하면 그 학번에 다시 줄 수 있습니다.
+ */
+export async function cancelDirectGrant(grant: DirectGrant, by: string): Promise<void> {
+  const batch = writeBatch(db)
+  batch.delete(doc(db, 'students', grant.studentId, 'grants', grant.id))
+  batch.set(doc(collection(db, 'adminLog')), { action: 'cancel', studentId: grant.studentId, amount: grant.amount, kind: isJobGrant(grant) ? 'job' : 'etc', note: grant.note ?? '', by, at: serverTimestamp() })
+  await batch.commit()
+}
+
+/** 지급·취소 기록장 한 줄. 운영진만 읽고, 추가만 되고 고치거나 지울 수 없습니다(보안 규칙). */
+export type AdminLogRow = { id: string; action: 'grant' | 'cancel'; studentId: string; amount: number; kind: GrantKind; note: string; by: string; at: Timestamp | null }
+
+/** 기록장(최근 것부터). 운영진 화면에서만 켭니다. */
+export function useAdminLog(enabled: boolean): AdminLogRow[] {
+  const [rows, setRows] = useState<AdminLogRow[]>([])
+  useEffect(() => {
+    setRows([])
+    if (!enabled) return
+    return onSnapshot(query(collection(db, 'adminLog'), orderBy('at', 'desc'), limit(500)), (snap) => setRows(snap.docs.map((item) => ({ ...item.data(), id: item.id }) as AdminLogRow)), () => undefined)
+  }, [enabled])
+  return rows
+}
+
+/**
+ * 랭킹 설정(settings/ranking). includeJob: 알바 코인을 랭킹에 넣을지. 문서가 없으면 "뺌"(기본값).
+ * loaded: 서버에서 읽은 뒤에만 랭킹을 저장해서, 읽기 전 값으로 랭킹이 잘못 덮이지 않게 합니다.
+ */
+export function useRankingSettings(enabled: boolean): { includeJob: boolean; loaded: boolean } {
+  const [state, setState] = useState({ includeJob: false, loaded: false })
+  useEffect(() => {
+    if (!enabled) return
+    return onSnapshot(doc(db, 'settings', 'ranking'), (snap) => {
+      if (!snap.exists() && snap.metadata.fromCache) return
+      setState({ includeJob: snap.data()?.includeJob === true, loaded: true })
+    }, () => undefined)
+  }, [enabled])
+  return state
+}
+
+export async function saveRankingSettings(includeJob: boolean): Promise<void> {
+  await setDoc(doc(db, 'settings', 'ranking'), { includeJob })
 }
 
 /** 6번 학생 함수의 사용 처리 결과에서 상태가 바뀐 교환권만 저장합니다. */

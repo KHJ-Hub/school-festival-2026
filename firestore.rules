@@ -123,7 +123,12 @@ service cloud.firestore {
     }
     match /students/{sid}/grants/{id} {
       allow read: if isAdmin() || ownerOf(sid);
-      allow write: if isAdmin();
+      // 알바 보상 지급(kind == 'job')은 이름이 'job'인 문서로만 만들 수 있고, 이미 있으면 다시 쓸 수 없어서 학번당 1번입니다.
+      // 취소(delete)하면 문서가 없어져 다시 줄 수 있습니다. 나머지 지급(신청 승인, 기타 직접 지급)은 그대로 운영진이 만듭니다.
+      allow create: if isAdmin()
+        && (request.resource.data.get('kind', '') != 'job' || id == 'job');
+      allow update: if isAdmin() && id != 'job';
+      allow delete: if isAdmin();
     }
     match /students/{sid}/vouchers/{code} {
       allow read: if isAdmin() || ownerOf(sid);
@@ -155,6 +160,24 @@ service cloud.firestore {
     match /settings/bannedWords {
       allow read: if true;
       allow write: if isAdmin();
+    }
+    // ── 직접 지급·취소 기록장: 운영진만 읽고 추가할 수 있고, 한 번 쓴 기록은 고치거나 지울 수 없습니다 ──
+    match /adminLog/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['action', 'studentId', 'amount', 'kind', 'note', 'by', 'at'])
+        && request.resource.data.action in ['grant', 'cancel']
+        && request.resource.data.kind in ['job', 'etc']
+        && request.resource.data.studentId is string
+        && request.resource.data.amount is int
+        && request.resource.data.by is string
+        && request.resource.data.by.size() > 0
+        && request.resource.data.by.size() <= 12;
+      allow update, delete: if false;
+    }
+    // ── 랭킹 설정(알바 코인을 랭킹에 넣을지): 운영진만 ──
+    match /settings/ranking {
+      allow read, write: if isAdmin();
     }
     // ── 간식 메뉴(운영진이 추가·삭제·품절 처리) ──
     match /settings/menus {
