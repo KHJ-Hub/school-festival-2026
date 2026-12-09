@@ -17,11 +17,13 @@ import { DEMO_GRANTS, DEMO_MENUS, DEMO_REQUESTS, DEMO_STUDENTS, DEMO_VOUCHERS } 
 import type { SnackMenu } from '../tasks/taskTypes'
 import {
   saveNewRequest,
-  saveNewVoucher,
+  cancelExchange,
+  exchangeVoucher,
   saveRanking,
   saveResolution,
   saveVoucherUse,
   useAdminData,
+  useInventory,
   useMenus,
   useRanking,
   useRankingSettings,
@@ -38,6 +40,7 @@ import './FestivalLive.css'
 import { useFold } from './adminFold'
 import { redeemAtBooth } from './voucherUse'
 import { grantsForRanking } from './jobGrant'
+import { withStock } from './stockRules'
 
 /**
  * 교사 관리 파일: 학생들이 만든 함수(src/tasks/)를 실제 화면 흐름에 연결합니다.
@@ -207,7 +210,10 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
   const studentId = me?.studentId ?? ''
   const mine = useStudentData(studentId || null)
   const all = useAdminData(isAdmin)
-  const { menus } = useMenus()
+  const { menus: menuList } = useMenus()
+  const { items: stockItems } = useInventory()
+  // 구성품 재고가 모자란 메뉴는 enabled를 false로 바꿔서, 1번 학생 함수와 화면이 그대로 "품절"로 다룹니다.
+  const menus = withStock(menuList, stockItems)
   const [amount, setAmount] = useState(3)
   const [requestOpen, setRequestOpen] = useState(true)
   const [exchangeOpen, setExchangeOpen] = useState(true)
@@ -270,10 +276,12 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
     const result = safe(() => issueVoucher(mine.vouchers, studentId, menu, balance), { ok: false, message: '오류가 났어요. 코드를 확인해 보세요.', vouchers: mine.vouchers })
     const created = result.ok ? result.vouchers.find((voucher) => !mine.vouchers.some((old) => old.id === voucher.id)) : undefined
     if (created) {
-      try {
-        await saveNewVoucher(studentId, created, menu.name)
-      } catch {
-        return report(5, SAVE_FAILED, false)
+      // 저장은 트랜잭션 한 번: 교환 잠금(학번당 1번) 확인, 구성품 재고 차감, 교환권 만들기를 함께 합니다.
+      const saved = await exchangeVoucher(studentId, menuList.find((item) => item.id === menu.id) ?? { ...menu, components: {} })
+      if (!saved.ok) {
+        if (saved.reason === 'already') return report(5, '교환권은 한 사람당 한 번만 받을 수 있어요.', false)
+        if (saved.reason === 'soldout') return report(1, '품절된 메뉴예요. 다른 메뉴를 골라 주세요.', false)
+        return report(5, '사람이 몰려서 교환하지 못했어요. 잠시 뒤 다시 눌러 주세요.', false)
       }
     }
     report(5, result.message || (result.ok ? `${menu.name} 교환권을 받았어요.` : ''), result.message === NOT_BUILT)
@@ -329,6 +337,16 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
       }
     }
     report(6, result.message, false)
+  }
+
+  /** 운영진 교환 취소: 재고를 되돌리고 교환 잠금을 풀어요. 코인은 잔액 계산에서 취소된 교환권을 빼므로 저절로 돌아가요. */
+  const cancelVoucher = async (voucher: StoredVoucher) => {
+    if (!window.confirm(`${adminLabel(voucher.studentId, all.accounts)}의 "${voucherMenuName(voucher, menus)}" 교환을 취소할까요?
+
+구성품 재고와 코인이 돌아가고, 학생은 다시 교환할 수 있어요.`)) return
+    const result = await cancelExchange(voucher.studentId, voucher.id)
+    if (result.ok) return report(6, '교환을 취소했어요. 재고와 코인이 돌아갔어요.', false)
+    report(6, result.reason === 'used' ? '이미 사용한 교환권은 취소할 수 없어요.' : result.reason === 'cancelled' ? '이미 취소된 교환권이에요.' : result.reason === 'missing' ? '없는 교환권이에요.' : SAVE_FAILED, false)
   }
 
   return (
@@ -443,7 +461,10 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
               {issued.length === 0 ? <p className="live-empty">모두 사용했어요.</p> : (
                 <ul className="live-list">
                   {issued.map((voucher) => (
-                    <li key={voucher.id}><span>{adminLabel(voucher.studentId, all.accounts)} · {voucherMenuName(voucher, menus)} · <code>{voucher.id}</code></span></li>
+                    <li key={voucher.id}>
+                      <span>{adminLabel(voucher.studentId, all.accounts)} · {voucherMenuName(voucher, menus)} · <code>{voucher.id}</code></span>
+                      <button className="ghost" onClick={() => void cancelVoucher(voucher)}>교환 취소</button>
+                    </li>
                   ))}
                 </ul>
               )}

@@ -52,7 +52,7 @@ vi.mock('firebase/firestore', () => {
     serverTimestamp: () => h.nextTick(),
     writeBatch: () => h.batch(),
     addDoc: stub(), collectionGroup: stub(), deleteDoc: stub(), getDoc: stub(), getDocs: stub(), onSnapshot: stub(),
-    setDoc: stub(), updateDoc: stub(), limit: stub(), orderBy: stub(), query: stub(),
+    setDoc: stub(), updateDoc: stub(), limit: stub(), orderBy: stub(), query: stub(), runTransaction: stub(),
   }
 })
 vi.mock('../firebase', () => ({ auth: { currentUser: { uid: 'admin-test' } }, db: {} }))

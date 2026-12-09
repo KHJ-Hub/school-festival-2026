@@ -11,6 +11,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -23,6 +24,7 @@ import {
 import { auth, db } from '../firebase'
 import { normalizeForCheck, type Account, type RosterEntry } from '../components/nicknameRules'
 import { isJobGrant, JOB_GRANT_ID, type GrantKind } from '../components/jobGrant'
+import { FESTIVAL_ITEMS, FESTIVAL_MENUS, type Components, type StockItem } from '../components/stockRules'
 import { DEMO_MENUS } from '../tasks/fixtures'
 import type { CoinGrant, CoinRequest, SnackMenu, TaskVoucher } from '../tasks/taskTypes'
 
@@ -41,13 +43,15 @@ import type { CoinGrant, CoinRequest, SnackMenu, TaskVoucher } from '../tasks/ta
  *   students/{학번}/vouchers/{코드}   교환권(코드 = 바코드 값)           본인·운영진
  *   public/ranking                    { rows: [{ rank, nickname, total }] } 모두 읽기
  *   settings/bannedWords              { words: [], allow: [] }         모두 읽기·운영진
- *   settings/menus                    { items: { 메뉴id: { name, cost, enabled, order } } } 모두 읽기·운영진
+ *   settings/menus                    { items: { 메뉴id: { name, cost, enabled, order, components } } } 모두 읽기·운영진
+ *   inventory/{품목id}                { name, qty, order, lastSid, lastCode } 재고 품목. 모두 읽기·교환 때 규칙대로 차감
+ *   students/{학번}/meta/exchange      { code } 교환 잠금(학번당 1번). 취소하면 운영진이 지움
  */
 
 export type RankingRow = { rank: number; nickname: string; total: number }
 
 /** 교환권에는 메뉴 이름도 같이 저장합니다(나중에 메뉴를 지워도 교환권에 이름이 남도록). */
-export type StoredVoucher = TaskVoucher & { menuName?: string; usedAt?: Timestamp | null }
+export type StoredVoucher = TaskVoucher & { menuName?: string; usedAt?: Timestamp | null; components?: Components }
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 
@@ -114,36 +118,173 @@ export function useRankingState(): { rows: RankingRow[]; loaded: boolean } {
   return state
 }
 
-type MenuDoc = { name: string; cost: number; enabled: boolean; order: number; stock?: number | null }
+type MenuDoc = { name: string; cost: number; enabled: boolean; order: number; components?: Components }
 
-/** 운영진 메뉴: stock은 이 메뉴로 발급할 수 있는 교환권 전체 수량(없으면 제한 없음). */
-export type StoreMenu = SnackMenu & { stock?: number }
+/** 운영진 메뉴: 가격과 구성품(재고 품목 id → 개수). 재고 수량은 품목(inventory)에만 있습니다. */
+export type StoreMenu = SnackMenu & { components: Components }
+
+/** 서버에 메뉴가 없을 때 화면에 보일 기본 메뉴(구성품이 없어 모두 품절로 보임). */
+const FALLBACK_MENUS: StoreMenu[] = DEMO_MENUS.map((menu) => ({ ...menu, components: {} }))
 
 /**
- * 간식 메뉴(운영진이 추가·삭제·품절 처리). enabled가 false면 품절이라 교환권으로 바꿀 수 없습니다.
+ * 간식 메뉴(운영진이 추가·삭제·판매 중지). enabled가 false면 판매 중지라 교환할 수 없습니다.
+ * 재고 품절은 여기서가 아니라 화면에서 품목 재고와 함께 계산합니다(stockRules.withStock).
  * status: 'loading' = 아직 서버에서 못 읽음, 'missing' = 서버에 메뉴가 정말 없음, 'ready' = 읽음.
- * 읽기 전·없을 때는 화면에 기본 메뉴(fixtures)를 보여 줍니다. 기본 메뉴를 저장하는 일은 'missing'일 때만 합니다.
  */
 export function useMenus(): { menus: StoreMenu[]; ready: boolean; status: 'loading' | 'missing' | 'ready' } {
-  const [state, setState] = useState<{ menus: StoreMenu[]; status: 'loading' | 'missing' | 'ready' }>({ menus: DEMO_MENUS, status: 'loading' })
+  const [state, setState] = useState<{ menus: StoreMenu[]; status: 'loading' | 'missing' | 'ready' }>({ menus: FALLBACK_MENUS, status: 'loading' })
   useEffect(() => onSnapshot(doc(db, 'settings', 'menus'), (snap) => {
     const items = snap.data()?.items as Record<string, MenuDoc> | undefined
     if (!items) {
       // 인터넷이 끊겨 기기 안의 임시 값만 본 경우(fromCache)는 "없음"으로 판단하지 않습니다.
-      if (!snap.metadata.fromCache) setState({ menus: DEMO_MENUS, status: 'missing' })
+      if (!snap.metadata.fromCache) setState({ menus: FALLBACK_MENUS, status: 'missing' })
       return
     }
     const menus = Object.entries(items)
       .sort(([, a], [, b]) => a.order - b.order)
-      .map(([id, item]) => ({ id, name: item.name, cost: item.cost, enabled: item.enabled, ...(typeof item.stock === 'number' ? { stock: item.stock } : {}) }))
+      .map(([id, item]) => ({ id, name: item.name, cost: item.cost, enabled: item.enabled, components: item.components ?? {} }))
     setState({ menus, status: 'ready' })
   }, () => setState((current) => ({ ...current, status: current.status === 'ready' ? 'ready' : 'loading' }))), [])
   return { menus: state.menus, ready: state.status === 'ready', status: state.status }
 }
 
 export async function saveMenus(menus: StoreMenu[]): Promise<void> {
-  const items = Object.fromEntries(menus.map((menu, order) => [menu.id, { name: menu.name, cost: menu.cost, enabled: menu.enabled, order, stock: menu.stock ?? null }]))
+  const items = Object.fromEntries(menus.map((menu, order) => [menu.id, { name: menu.name, cost: menu.cost, enabled: menu.enabled, order, components: menu.components }]))
   await setDoc(doc(db, 'settings', 'menus'), { items })
+}
+
+// ───── 재고 품목 ─────
+
+/** 재고 품목(inventory/{품목id}): 모두 읽을 수 있고(품절 표시), 수량은 교환할 때 학생 기기가 규칙대로만 줄일 수 있습니다. */
+export function useInventory(): { items: StockItem[]; ready: boolean } {
+  const [state, setState] = useState<{ items: StockItem[]; ready: boolean }>({ items: [], ready: false })
+  useEffect(() => onSnapshot(collection(db, 'inventory'), (snap) => {
+    if (snap.metadata.fromCache && snap.empty) return
+    const items = snap.docs
+      .map((item) => ({ id: item.id, name: String(item.data().name ?? ''), qty: Number(item.data().qty ?? 0), order: Number(item.data().order ?? 0) }))
+      .sort((a, b) => a.order - b.order)
+    setState({ items, ready: true })
+  }, () => undefined), [])
+  return state
+}
+
+export function newItemId(): string {
+  return `item-${Date.now().toString(36)}`
+}
+
+export async function addStockItem(name: string, qty: number, order: number): Promise<void> {
+  await setDoc(doc(db, 'inventory', newItemId()), { name, qty, order })
+}
+
+/** 수량 늘리기/줄이기(+3, -1 등). 동시에 학생이 교환해도 꼬이지 않게 트랜잭션으로 읽고 씁니다. 0보다 작아지면 false. */
+export async function adjustStockQty(itemId: string, delta: number): Promise<boolean> {
+  return runTransaction(db, async (tx) => {
+    const ref = doc(db, 'inventory', itemId)
+    const snap = await tx.get(ref)
+    const next = Number(snap.data()?.qty ?? 0) + delta
+    if (!snap.exists() || next < 0) return false
+    tx.update(ref, { qty: next })
+    return true
+  })
+}
+
+/** 실제로 센 수량으로 바로 맞추기(축제 시작 전·재고 확인 뒤에 씁니다). */
+export async function setStockQty(itemId: string, qty: number): Promise<void> {
+  await updateDoc(doc(db, 'inventory', itemId), { qty })
+}
+
+export async function removeStockItem(itemId: string): Promise<void> {
+  await deleteDoc(doc(db, 'inventory', itemId))
+}
+
+/** [축제 기본 구성 넣기]: 품목 6개(수량 0)와 메뉴 6개로 채웁니다. 이미 있는 메뉴 목록은 이 구성으로 바뀝니다. */
+export async function seedFestivalStock(): Promise<void> {
+  const batch = writeBatch(db)
+  FESTIVAL_ITEMS.forEach((item) => batch.set(doc(db, 'inventory', item.id), { name: item.name, qty: item.qty, order: item.order }))
+  batch.set(doc(db, 'settings', 'menus'), { items: Object.fromEntries(FESTIVAL_MENUS.map((menu, order) => [menu.id, { name: menu.name, cost: menu.cost, enabled: menu.enabled, order, components: menu.components }])) })
+  await batch.commit()
+}
+
+// ───── 교환과 교환 취소 ─────
+
+/** 학번당 교환 1번을 서버에서 지키는 잠금 문서(students/{학번}/meta/exchange = { code }). 운영진이 교환을 취소하면 지워집니다. */
+function exchangeLockRef(studentId: string) {
+  return doc(db, 'students', studentId, 'meta', 'exchange')
+}
+
+class StopExchange extends Error {
+  constructor(readonly reason: 'already' | 'soldout' | 'used' | 'cancelled' | 'missing', readonly item?: string) {
+    super(reason)
+  }
+}
+
+export type ExchangeResult = { ok: true; code: string } | { ok: false; reason: 'already' | 'soldout' | 'failed'; item?: string }
+
+/**
+ * 교환: 잠금 확인 → 구성품 재고 확인 → 교환권 만들기 + 잠금 + 구성품 재고 차감을 트랜잭션 한 번으로 합니다.
+ * 여러 명이 동시에 눌러도 트랜잭션이 다시 읽고 다시 계산해서 재고가 0 아래로 내려가지 않고,
+ * 같은 학번 두 기기에서 동시에 눌러도 잠금 때문에 교환권은 한 장만 생깁니다(보안 규칙도 같은 걸 확인).
+ */
+export async function exchangeVoucher(studentId: string, menu: StoreMenu): Promise<ExchangeResult> {
+  const uid = auth.currentUser?.uid ?? ''
+  const lockRef = exchangeLockRef(studentId)
+  const parts = Object.entries(menu.components)
+  try {
+    const code = await runTransaction(db, async (tx) => {
+      if ((await tx.get(lockRef)).exists()) throw new StopExchange('already')
+      const stock: number[] = []
+      for (const [itemId, count] of parts) {
+        const snap = await tx.get(doc(db, 'inventory', itemId))
+        const qty = Number(snap.data()?.qty ?? 0)
+        if (!snap.exists() || qty < count) throw new StopExchange('soldout', String(snap.data()?.name ?? itemId))
+        stock.push(qty)
+      }
+      if (parts.length === 0) throw new StopExchange('soldout')
+      const next = newVoucherCode()
+      tx.set(doc(db, 'students', studentId, 'vouchers', next), { menuId: menu.id, menuName: menu.name, cost: menu.cost, status: 'issued', uid, components: menu.components })
+      tx.set(lockRef, { code: next })
+      parts.forEach(([itemId, count], index) => tx.update(doc(db, 'inventory', itemId), { qty: stock[index]! - count, lastSid: studentId, lastCode: next }))
+      return next
+    })
+    return { ok: true, code }
+  } catch (error) {
+    if (error instanceof StopExchange && (error.reason === 'already' || error.reason === 'soldout')) return { ok: false, reason: error.reason, item: error.item }
+    return { ok: false, reason: 'failed' }
+  }
+}
+
+export type CancelResult = { ok: true } | { ok: false; reason: 'used' | 'cancelled' | 'missing' | 'failed' }
+
+/**
+ * 운영진 교환 취소: 교환권을 "취소됨"으로 바꾸고, 교환권에 적힌 구성품만큼 재고를 되돌리고, 교환 잠금을 풀어 다시 교환할 수 있게 합니다.
+ * 코인은 잔액 계산(3번 학생 함수)이 취소된 교환권을 빼고 계산하므로 저절로 돌아갑니다.
+ * 이미 사용한 교환권은 취소하지 않습니다(보안 규칙도 "아직 안 쓴 교환권만 바꿀 수 있음"으로 막음).
+ */
+export async function cancelExchange(studentId: string, code: string): Promise<CancelResult> {
+  const voucherRef = doc(db, 'students', studentId, 'vouchers', code)
+  const lockRef = exchangeLockRef(studentId)
+  try {
+    await runTransaction(db, async (tx) => {
+      const voucher = await tx.get(voucherRef)
+      if (!voucher.exists()) throw new StopExchange('missing')
+      const status = voucher.data().status
+      if (status === 'used') throw new StopExchange('used')
+      if (status === 'cancelled') throw new StopExchange('cancelled')
+      const lock = await tx.get(lockRef)
+      const parts = Object.entries((voucher.data().components ?? {}) as Components)
+      const stock = await Promise.all(parts.map(([itemId]) => tx.get(doc(db, 'inventory', itemId))))
+      tx.update(voucherRef, { status: 'cancelled', cancelledAt: serverTimestamp() })
+      parts.forEach(([itemId, count], index) => {
+        const snap = stock[index]!
+        if (snap.exists()) tx.update(doc(db, 'inventory', itemId), { qty: Number(snap.data().qty ?? 0) + count })
+      })
+      if (lock.exists() && lock.data().code === code) tx.delete(lockRef)
+    })
+    return { ok: true }
+  } catch (error) {
+    if (error instanceof StopExchange && (error.reason === 'used' || error.reason === 'cancelled' || error.reason === 'missing')) return { ok: false, reason: error.reason }
+    return { ok: false, reason: 'failed' }
+  }
 }
 
 /** 메뉴별로 지금까지 발급된 교환권 수(사용한 것 포함, 취소된 것 제외). */
@@ -288,13 +429,6 @@ export async function saveNewRequest(studentId: string, request: CoinRequest): P
   await setDoc(ref, { claimedAmount: request.claimedAmount, status: 'pending', uid: auth.currentUser?.uid ?? '' })
 }
 
-/** 5번 학생 함수가 만든 새 교환권을 저장합니다(바코드 코드를 새로 정함). 저장된 코드를 돌려줍니다. */
-export async function saveNewVoucher(studentId: string, voucher: TaskVoucher, menuName: string): Promise<string> {
-  const code = newVoucherCode()
-  await setDoc(doc(db, 'students', studentId, 'vouchers', code), { menuId: voucher.menuId, menuName, cost: voucher.cost, status: 'issued', uid: auth.currentUser?.uid ?? '' })
-  return code
-}
-
 // ───── 운영진 쓰기 ─────
 
 /** 4번 학생 함수의 승인/거절 결과에서 바뀐 신청과 새 지급만 저장합니다. */
@@ -419,7 +553,7 @@ async function deleteAll(refs: DocumentReference[]): Promise<number> {
 /** 한 학생의 계정·랭킹 닉네임·코인 신청·지급·교환권 문서 위치를 모읍니다. */
 async function studentRefs(studentId: string): Promise<DocumentReference[]> {
   const refs: DocumentReference[] = []
-  for (const sub of ['requests', 'grants', 'vouchers']) {
+  for (const sub of ['requests', 'grants', 'vouchers', 'meta']) {
     const snap = await getDocs(collection(db, 'students', studentId, sub))
     refs.push(...snap.docs.map((item) => item.ref))
   }
@@ -455,7 +589,7 @@ export async function removeStudentRecords(studentId: string): Promise<number> {
  */
 export async function resetAllStudents(): Promise<number> {
   const refs: DocumentReference[] = []
-  for (const name of ['requests', 'grants', 'vouchers']) refs.push(...(await getDocs(collectionGroup(db, name))).docs.map((item) => item.ref))
+  for (const name of ['requests', 'grants', 'vouchers', 'meta']) refs.push(...(await getDocs(collectionGroup(db, name))).docs.map((item) => item.ref))
   refs.push(...(await getDocs(collection(db, 'nicknames'))).docs.map((item) => item.ref))
   refs.push(...(await getDocs(collection(db, 'accounts'))).docs.map((item) => item.ref))
   const count = await deleteAll(refs)

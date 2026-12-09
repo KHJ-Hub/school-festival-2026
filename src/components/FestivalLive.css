@@ -395,3 +395,14 @@ main > .live-id:not(.admin-lock) { margin-bottom: 18px; }
 .live-row .field select { width: 100%; box-sizing: border-box; min-height: 38px; padding: 6px 8px; border: 1px solid #d9cdc1; border-radius: 10px; background: #fff; font: inherit; color: #2b211d; }
 .admin-roster .grant-switch { display: block; margin: 12px 0 0; padding: 10px 12px; border: 1px dashed #d9cdc1; border-radius: 12px; line-height: 1.5; }
 .admin-roster .grant-switch small { display: block; margin-top: 2px; color: #8a786e; font-weight: 400; }
+
+/* 간식 메뉴: 구성품 고르기(품목마다 개수)와 메뉴 바꾸기 칸 */
+.component-picker { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.component-picker .field { display: grid; gap: 4px; flex: 0 0 112px; color: #8a786e; font-size: 13px; font-weight: 700; }
+.component-picker .field input { width: 100%; box-sizing: border-box; }
+.component-picker .allow-check { flex: 1 1 100%; margin: 0; }
+.menu-edit { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border: 1px dashed #d9cdc1; border-radius: 12px; }
+.menu-edit .field { display: grid; gap: 4px; color: #8a786e; font-size: 13px; font-weight: 700; max-width: 140px; }
+@media (max-width: 500px) { .component-picker .field { flex: 1 1 calc(50% - 10px); } }
+.component-picker .field, .menu-edit .field { margin: 0; }
+.component-picker input, .menu-edit input { padding: 10px 12px; border: 1px solid #d9cdc1; border-radius: 10px; background: white; font-size: 16px; }

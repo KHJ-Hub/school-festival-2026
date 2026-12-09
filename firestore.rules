@@ -5,7 +5,8 @@ rules_version = '2';
 // - 학번·이름(명단, 계정)은 운영진과 본인만 읽을 수 있습니다. 랭킹은 닉네임과 코인만 공개합니다.
 // - 운영진 = Authentication에 만든 admin 계정(src/firebase.ts의 ADMIN_EMAIL과 같아야 함).
 // - 학생은 화면에 안 보이는 익명 로그인으로 기기마다 구분합니다.
-// - 교환권은 운영진 메뉴 목록(settings/menus)에 있고 품절이 아닌 메뉴만, 그 가격으로만 만들 수 있습니다.
+// - 교환권은 운영진 메뉴 목록(settings/menus)에 있고 판매 중인 메뉴만, 그 가격·구성품으로만 만들 수 있고,
+//   같은 요청에서 구성품 재고(inventory)가 그만큼 줄고 교환 잠금(학번당 1번)이 생겨야 합니다.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -30,10 +31,39 @@ service cloud.firestore {
     function validNickname(nickname) {
       return nickname is string && nickname.size() >= 2 && nickname.size() <= 12;
     }
-    // 교환권 메뉴가 운영진 메뉴 목록에 있고, 판매 중(품절 아님)이고, 가격이 맞는지
-    function menuOnSale(menuId, cost) {
-      let items = get(docPath('settings', 'menus')).data.items;
-      return menuId in items && items[menuId].enabled == true && items[menuId].cost == cost;
+    // 교환권 메뉴가 운영진 메뉴 목록에 있고, 판매 중이고, 가격·구성품이 메뉴와 같은지(메뉴 목록은 한 번만 읽음)
+    function menuMatches(items, menuId, cost, components) {
+      return menuId in items
+        && items[menuId].enabled == true
+        && items[menuId].cost == cost
+        && items[menuId].components == components;
+    }
+    function voucherPath(sid, code) {
+      return /databases/$(database)/documents/students/$(sid)/vouchers/$(code);
+    }
+    function lockPath(sid) {
+      return /databases/$(database)/documents/students/$(sid)/meta/exchange;
+    }
+    // 같은 요청에서 그 재고 품목이 이 교환권 몫으로 차감됐는지(차감 개수는 재고 규칙이 확인)
+    function stockTakenFor(itemId, code) {
+      return getAfter(docPath('inventory', itemId)).data.lastCode == code;
+    }
+    // 구성품은 1~4종류이고, 모든 구성품 재고가 이 교환권 몫으로 함께 차감됐는지
+    function allStockTaken(keys, code) {
+      return keys.size() >= 1 && keys.size() <= 4
+        && stockTakenFor(keys[0], code)
+        && (keys.size() < 2 || stockTakenFor(keys[1], code))
+        && (keys.size() < 3 || stockTakenFor(keys[2], code))
+        && (keys.size() < 4 || stockTakenFor(keys[3], code));
+    }
+    // 학생 기기가 재고를 줄일 때: 같은 요청에서 새로 만드는 내 교환권이 있고, 그 교환권 구성품 개수만큼만 줄이는지
+    function studentTakesStock(itemId, before, after) {
+      let voucher = getAfter(voucherPath(after.lastSid, after.lastCode)).data;
+      return !exists(voucherPath(after.lastSid, after.lastCode))
+        && voucher.uid == request.auth.uid
+        && voucher.status == 'issued'
+        && after.qty == before.qty - voucher.components[itemId]
+        && after.qty >= 0;
     }
     // 같은 요청 안에서 닉네임 문서가 이 학생·이 기기 것으로 만들어졌는지(닉네임 중복 방지)
     function nicknameClaimed(key, sid) {
@@ -130,15 +160,43 @@ service cloud.firestore {
       allow update: if isAdmin() && id != 'job';
       allow delete: if isAdmin();
     }
+    // 교환권 만들기는 교환 잠금·구성품 재고 차감과 같은 요청(트랜잭션)에서만 됩니다.
+    // 읽기 호출: 계정 1 + 메뉴 1 + 잠금 1 + 재고 최대 4 = 7 (문서당 10, 요청 전체 20 한도 안)
     match /students/{sid}/vouchers/{code} {
       allow read: if isAdmin() || ownerOf(sid);
-      allow create: if ownerOf(sid)
-        && request.resource.data.keys().hasOnly(['menuId', 'menuName', 'cost', 'status', 'uid'])
+      allow create: if signedIn()
+        && get(docPath('accounts', sid)).data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['menuId', 'menuName', 'cost', 'status', 'uid', 'components'])
         && request.resource.data.status == 'issued'
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.menuName is string
-        && menuOnSale(request.resource.data.menuId, request.resource.data.cost);
-      allow update, delete: if isAdmin();
+        && menuMatches(get(docPath('settings', 'menus')).data.items, request.resource.data.menuId, request.resource.data.cost, request.resource.data.components)
+        && getAfter(lockPath(sid)).data.code == code
+        && allStockTaken(request.resource.data.components.keys(), code);
+      // 아직 안 쓴(issued) 교환권만 바꿀 수 있어요: 사용 처리와 교환 취소가 겹쳐도 먼저 된 쪽을 덮어쓰지 못해요.
+      allow update: if isAdmin() && resource.data.status == 'issued';
+      allow delete: if isAdmin();
+    }
+    // 교환 잠금(학번당 교환 1번): 새로 만드는 내 교환권과 같은 요청에서만 만들 수 있고, 이미 있으면 다시 못 만듭니다.
+    // 운영진이 교환을 취소하면 지워서 다시 교환할 수 있게 합니다.
+    match /students/{sid}/meta/{docId} {
+      allow read: if isAdmin() || ownerOf(sid);
+      allow create: if signedIn()
+        && docId == 'exchange'
+        && request.resource.data.keys().hasOnly(['code'])
+        && getAfter(voucherPath(sid, request.resource.data.code)).data.uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    // 재고 품목: 모두 읽기(품절 표시). 운영진은 추가·수정·삭제, 학생 기기는 교환할 때 구성품 개수만큼만 줄일 수 있음.
+    match /inventory/{itemId} {
+      allow read: if true;
+      allow create: if isAdmin() && request.resource.data.qty is int && request.resource.data.qty >= 0;
+      allow delete: if isAdmin();
+      allow update: if (isAdmin() && request.resource.data.qty is int && request.resource.data.qty >= 0)
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qty', 'lastSid', 'lastCode'])
+          && studentTakesStock(itemId, resource.data, request.resource.data));
     }
 
     // 운영진 화면: 모든 학생의 신청·지급·교환권을 한 번에 읽기
@@ -149,6 +207,9 @@ service cloud.firestore {
       allow read: if isAdmin();
     }
     match /{path=**}/vouchers/{id} {
+      allow read: if isAdmin();
+    }
+    match /{path=**}/meta/{id} {
       allow read: if isAdmin();
     }
 

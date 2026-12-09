@@ -1,87 +1,183 @@
-import { useEffect, useRef, useState } from 'react'
-import { countIssuedByMenu, newMenuId, saveMenus, useMenus, type StoreMenu, type StoredVoucher } from '../data/store'
+import { useEffect, useState } from 'react'
+import {
+  addStockItem,
+  adjustStockQty,
+  countIssuedByMenu,
+  newMenuId,
+  removeStockItem,
+  saveMenus,
+  seedFestivalStock,
+  setStockQty,
+  useInventory,
+  useMenus,
+  type StoreMenu,
+  type StoredVoucher,
+} from '../data/store'
 import { FoldButton, useFold } from './adminFold'
+import { checkComponents, cleanComponents, componentsText, MAX_COMPONENTS, menuAvailability, type Components, type StockItem } from './stockRules'
 
-/**
- * 교사 관리 파일: 운영진 화면의 간식 메뉴 관리(품절 처리, 수량, 추가, 삭제).
- * 품절(enabled: false)이면 학생 화면에서 교환할 수 없고, 보안 규칙도 품절 메뉴 교환권을 막습니다.
- * 수량(stock)을 정하면 그만큼 교환권이 발급됐을 때 운영진 기기가 자동으로 품절 처리합니다.
- * 메뉴를 지워도 이미 발급된 교환권은 그대로 남고, 교환권에 저장된 메뉴 이름으로 보입니다.
- */
-export function AdminMenus({ vouchers, vouchersLoaded }: { vouchers: StoredVoucher[]; vouchersLoaded: boolean }) {
-  const { menus, status } = useMenus()
-  const [name, setName] = useState('')
-  const [open, setOpen] = useFold('menus')
-  const [cost, setCost] = useState(1)
-  const [stock, setStock] = useState('')
+/** 알림 문구는 4초 뒤 사라집니다(자리 차지하지 않게). */
+function useNote(): [string, (text: string) => void] {
   const [note, setNote] = useState('')
-  const issued = countIssuedByMenu(vouchers)
-
-  // 알림 문구는 4초 뒤 사라집니다(자리 차지하지 않게).
   useEffect(() => {
     if (!note) return
     const timer = window.setTimeout(() => setNote(''), 4000)
     return () => window.clearTimeout(timer)
   }, [note])
+  return [note, setNote]
+}
 
-  // Firebase에 메뉴가 정말 없을 때만(서버에서 확인한 뒤) 기본 메뉴로 한 번 채워 둡니다.
-  // 읽는 중('loading')에 저장하면 운영진이 바꾼 메뉴를 기본값으로 덮어써 버리므로 하지 않습니다.
-  useEffect(() => {
-    if (status === 'missing') void saveMenus(menus).catch(() => undefined)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status])
+/**
+ * 교사 관리 파일: 재고 품목(작은 팝콘, 음료 등). 수량은 여기에만 있고, 메뉴를 교환하면 구성품만큼 자동으로 줄어요.
+ * 운영진이 교환을 취소하면 다시 늘어요. 메뉴에 들어간 품목은 지울 수 없어요.
+ */
+export function AdminInventory() {
+  const { items, ready } = useInventory()
+  const { menus } = useMenus()
+  const [open, setOpen] = useFold('inventory')
+  const [name, setName] = useState('')
+  const [qty, setQty] = useState('0')
+  const [note, setNote] = useNote()
 
-  const save = async (next: StoreMenu[], done: string) => {
-    if (status !== 'ready') {
-      setNote('메뉴를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.')
-      return
-    }
+  const run = async (job: () => Promise<unknown>, done: string) => {
     try {
-      await saveMenus(next)
-      setNote(done)
+      const result = await job()
+      setNote(result === false ? '수량은 0보다 작게 만들 수 없어요.' : done)
     } catch {
       setNote('저장하지 못했어요. 인터넷 연결을 확인해 주세요.')
     }
   }
 
-  /** 수량 입력 창을 띄워 새 수량을 받습니다. 빈칸이면 제한 없음(undefined), 취소하면 null. */
-  const askStock = (menu: StoreMenu, message: string): number | undefined | null => {
-    const answer = window.prompt(message, menu.stock !== undefined ? String(menu.stock) : '')
-    if (answer === null) return null
-    if (answer.trim() === '') return undefined
+  const askQty = (item: StockItem) => {
+    const answer = window.prompt(`"${item.name}" 지금 실제로 남은 수량을 써 주세요.\n(교환이 몰리는 중에는 +/− 버튼이 더 안전해요)`, String(item.qty))
+    if (answer === null) return
     const value = Number(answer.trim())
-    if (!Number.isInteger(value) || value < 1) {
-      setNote('수량은 1 이상의 정수로 써 주세요.')
-      return null
-    }
-    return value
+    if (!Number.isInteger(value) || value < 0) return setNote('수량은 0 이상의 정수로 써 주세요.')
+    void run(() => setStockQty(item.id, value), `${item.name} 수량을 ${value}개로 맞췄어요.`)
   }
 
-  const changeStock = (menu: StoreMenu) => {
-    const used = issued[menu.id] ?? 0
-    const value = askStock(menu, `"${menu.name}" 교환 수량 (지금까지 ${used}개 발급)\n빈칸으로 두면 수량 제한이 없어요.`)
-    if (value === null) return
-    void save(menus.map((item) => (item.id === menu.id ? { ...item, stock: value } : item)), value === undefined ? `${menu.name} 수량 제한을 없앴어요.` : `${menu.name} 수량을 ${value}개로 정했어요.`)
+  const remove = (item: StockItem) => {
+    const using = menus.filter((menu) => (menu.components[item.id] ?? 0) > 0).map((menu) => menu.name)
+    if (using.length > 0) return setNote(`${item.name}은(는) ${using.join(', ')} 메뉴에 들어 있어서 지울 수 없어요. 메뉴 구성을 먼저 바꿔 주세요.`)
+    if (!window.confirm(`"${item.name}" 품목을 지울까요?`)) return
+    void run(() => removeStockItem(item.id), `${item.name}을(를) 지웠어요.`)
   }
 
-  const toggle = (menu: StoreMenu) => {
-    if (menu.enabled) {
-      void save(menus.map((item) => (item.id === menu.id ? { ...item, enabled: false } : item)), `${menu.name}을(를) 품절로 바꿨어요.`)
-      return
+  const add = () => {
+    const value = name.trim()
+    const count = Number(qty)
+    if (!value) return setNote('품목 이름을 써 주세요.')
+    if (items.some((item) => item.name === value)) return setNote('같은 이름의 품목이 이미 있어요.')
+    if (!Number.isInteger(count) || count < 0) return setNote('수량은 0 이상의 정수로 써 주세요.')
+    void run(() => addStockItem(value, count, items.length), `${value} 품목을 추가했어요.`)
+    setName('')
+    setQty('0')
+  }
+
+  const seed = () => {
+    if (!window.confirm('축제 기본 구성으로 채울까요?\n\n품목 6개(작은 팝콘, 큰 팝콘, 맛보기 팝콘, 음료, 독도 메모지, 독도 지우개)를 수량 0으로 만들고,\n메뉴 목록을 맛보기·작은 팝콘·큰 팝콘·작은 세트·큰 세트·풀세트로 바꿔요.\n지금 있는 메뉴 목록은 이 구성으로 바뀌어요.')) return
+    void run(seedFestivalStock, '축제 기본 구성을 넣었어요. 품목마다 실제 수량을 넣어 주세요.')
+  }
+
+  return (
+    <article className={`panel live-section admin-roster ${open ? '' : 'folded'}`}>
+      <div className="live-head">
+        <div>
+          <h2>재고 품목</h2>
+          <p>수량은 품목에만 넣어요. 메뉴를 교환하면 구성품 수량이 함께 줄고, 교환을 취소하면 다시 늘어요. 하나라도 모자라면 그 품목이 들어간 메뉴는 자동으로 품절이에요.</p>
+        </div>
+        <FoldButton open={open} onToggle={setOpen} />
+      </div>
+      {open && (<>
+      {note && <p className="live-message" role="status">{note}</p>}
+
+      {ready && items.length === 0 && (
+        <div className="reset-all">
+          <p className="allow-help">아직 품목이 없어요. 축제 기본 구성(품목 6개 + 메뉴 6개)을 한 번에 넣을 수 있어요.</p>
+          <button className="primary-button" onClick={seed}>축제 기본 구성 넣기</button>
+        </div>
+      )}
+
+      <ul className="live-list">
+        {items.map((item) => (
+          <li key={item.id}>
+            <span>{item.name} · <b className={`live-status ${item.qty === 0 ? 'rejected' : 'approved'}`}>{item.qty}개</b></span>
+            <span className="live-buttons">
+              <button onClick={() => void run(() => adjustStockQty(item.id, -1), `${item.name} 1개를 뺐어요.`)} disabled={item.qty === 0} aria-label={`${item.name} 1개 빼기`}>−1</button>
+              <button onClick={() => void run(() => adjustStockQty(item.id, 1), `${item.name} 1개를 더했어요.`)} aria-label={`${item.name} 1개 더하기`}>+1</button>
+              <button onClick={() => void run(() => adjustStockQty(item.id, 10), `${item.name} 10개를 더했어요.`)} aria-label={`${item.name} 10개 더하기`}>+10</button>
+              <button onClick={() => askQty(item)}>수량</button>
+              <button className="ghost" onClick={() => remove(item)}>삭제</button>
+            </span>
+          </li>
+        ))}
+        {ready && items.length === 0 && <li><span>품목이 없어요.</span></li>}
+      </ul>
+
+      <h3>품목 추가</h3>
+      <div className="live-row">
+        <label className="field wide">품목 이름<input value={name} onChange={(event) => setName(event.target.value)} placeholder="예: 독도 스티커" maxLength={20} /></label>
+        <label className="field narrow">수량<input type="number" min={0} value={qty} onChange={(event) => setQty(event.target.value)} /></label>
+        <button className="primary-button" onClick={add}>품목 추가</button>
+      </div>
+      </>)}
+    </article>
+  )
+}
+
+/** 구성품 고르기: 품목마다 개수를 넣어요(0이면 안 들어감). 최대 4종류. */
+function ComponentPicker({ items, value, onChange }: { items: StockItem[]; value: Components; onChange: (next: Components) => void }) {
+  if (items.length === 0) return <p className="live-empty">먼저 위 "재고 품목"에 품목을 넣어 주세요.</p>
+  const kinds = Object.values(cleanComponents(value)).length
+  return (
+    <div className="component-picker">
+      {items.map((item) => (
+        <label key={item.id} className="field narrow">
+          {item.name}
+          <input type="number" min={0} max={9} value={value[item.id] ?? 0} onChange={(event) => onChange({ ...value, [item.id]: Math.max(0, Math.trunc(Number(event.target.value) || 0)) })} />
+        </label>
+      ))}
+      <p className={`allow-check ${kinds > MAX_COMPONENTS ? 'blocked' : ''}`}>구성품 {kinds}종류 (최대 {MAX_COMPONENTS}종류)</p>
+    </div>
+  )
+}
+
+/**
+ * 교사 관리 파일: 운영진 화면의 간식 메뉴(가격과 구성품, 판매 중지, 추가, 삭제).
+ * 재고 품절은 품목 수량으로 자동 계산하고, [판매 중지]는 운영진이 손으로 멈출 때 써요.
+ * 메뉴를 지우거나 구성을 바꿔도 이미 발급된 교환권은 그대로 남고, 취소하면 교환권에 적힌 구성대로 재고가 돌아와요.
+ */
+export function AdminMenus({ vouchers, vouchersLoaded }: { vouchers: StoredVoucher[]; vouchersLoaded: boolean }) {
+  const { menus, status } = useMenus()
+  const { items } = useInventory()
+  const [open, setOpen] = useFold('menus')
+  const [name, setName] = useState('')
+  const [cost, setCost] = useState(1)
+  const [components, setComponents] = useState<Components>({})
+  const [editing, setEditing] = useState<{ id: string; cost: number; components: Components } | null>(null)
+  const [note, setNote] = useNote()
+  const issued = countIssuedByMenu(vouchers)
+
+  const save = async (next: StoreMenu[], done: string) => {
+    if (status === 'loading') return setNote('메뉴를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.')
+    try {
+      await saveMenus(next)
+      setNote(done)
+      return true
+    } catch {
+      setNote('저장하지 못했어요. 인터넷 연결을 확인해 주세요.')
+      return false
     }
-    // 수량이 다 차서 품절된 메뉴는 수량을 늘려야 다시 팔 수 있습니다(안 늘리면 바로 다시 품절되므로).
-    const used = issued[menu.id] ?? 0
-    let nextStock = menu.stock
-    if (menu.stock !== undefined && used >= menu.stock) {
-      const value = askStock(menu, `"${menu.name}"은(는) ${used}개가 이미 발급돼 수량(${menu.stock}개)이 다 찼어요.\n몇 개까지 발급할까요? (${used}보다 크게, 빈칸이면 제한 없음)`)
-      if (value === null) return
-      if (value !== undefined && value <= used) {
-        setNote(`수량을 ${used}개보다 크게 정해야 다시 팔 수 있어요.`)
-        return
-      }
-      nextStock = value
-    }
-    void save(menus.map((item) => (item.id === menu.id ? { ...item, enabled: true, stock: nextStock } : item)), `${menu.name}을(를) 다시 판매해요.`)
+  }
+
+  const checkCost = (value: number) => (Number.isInteger(value) && value >= 1 && value <= 20 ? null : '가격은 1~20코인 사이 정수로 써 주세요.')
+
+  const saveEdit = async () => {
+    if (!editing) return
+    const problem = checkCost(editing.cost) ?? checkComponents(editing.components)
+    if (problem) return setNote(problem)
+    const menu = menus.find((item) => item.id === editing.id)
+    if (await save(menus.map((item) => (item.id === editing.id ? { ...item, cost: editing.cost, components: cleanComponents(editing.components) } : item)), `${menu?.name ?? '메뉴'}를 바꿨어요.`)) setEditing(null)
   }
 
   const remove = (menu: StoreMenu) => {
@@ -92,14 +188,13 @@ export function AdminMenus({ vouchers, vouchersLoaded }: { vouchers: StoredVouch
   const add = () => {
     const value = name.trim()
     if (!value) return setNote('메뉴 이름을 써 주세요.')
-    if (!Number.isInteger(cost) || cost < 1 || cost > 20) return setNote('필요한 코인은 1~20 사이 정수로 써 주세요.')
-    const stockValue = stock.trim() === '' ? undefined : Number(stock)
-    if (stockValue !== undefined && (!Number.isInteger(stockValue) || stockValue < 1)) return setNote('수량은 1 이상의 정수로 쓰거나 비워 두세요.')
     if (menus.some((menu) => menu.name === value)) return setNote('같은 이름의 메뉴가 이미 있어요.')
-    void save([...menus, { id: newMenuId(), name: value, cost, enabled: true, stock: stockValue }], `${value} 메뉴를 추가했어요.`)
+    const problem = checkCost(cost) ?? checkComponents(components)
+    if (problem) return setNote(problem)
+    void save([...(status === 'ready' ? menus : []), { id: newMenuId(), name: value, cost, enabled: true, components: cleanComponents(components) }], `${value} 메뉴를 추가했어요.`)
     setName('')
     setCost(1)
-    setStock('')
+    setComponents({})
   }
 
   return (
@@ -107,7 +202,7 @@ export function AdminMenus({ vouchers, vouchersLoaded }: { vouchers: StoredVouch
       <div className="live-head">
         <div>
           <h2>간식 메뉴</h2>
-          <p>품절로 바꾸면 학생 화면에서 바로 "품절"로 보이고 교환할 수 없어요. 수량을 정하면 그만큼 발급됐을 때 자동으로 품절되고, 수량을 비워 두면 제한 없이 팔아요.</p>
+          <p>메뉴는 가격과 구성품만 정해요. 구성품 재고가 하나라도 모자라면 학생 화면에 자동으로 "품절"로 보여요. [판매 중지]는 손으로 잠깐 멈출 때 써요.</p>
         </div>
         <FoldButton open={open} onToggle={setOpen} />
       </div>
@@ -117,18 +212,32 @@ export function AdminMenus({ vouchers, vouchersLoaded }: { vouchers: StoredVouch
 
       <ul className="live-list">
         {menus.map((menu) => {
-          const used = issued[menu.id] ?? 0
+          const stock = menuAvailability(menu, items)
+          const label = !menu.enabled ? '판매 중지' : stock.ok ? '판매 중' : `품절 · ${stock.reason}`
+          const isEditing = editing?.id === menu.id
           return (
-            <li key={menu.id} className={menu.enabled ? '' : 'sold-out'}>
+            <li key={menu.id} className={menu.enabled && stock.ok || isEditing ? '' : 'sold-out'}>
               <span>
-                {menu.name} · {menu.cost} coin · <b className={`live-status ${menu.enabled ? 'approved' : 'rejected'}`}>{menu.enabled ? '판매 중' : '품절'}</b>
-                <small className="menu-stock">{vouchersLoaded ? (menu.stock !== undefined ? `발급 ${used} / ${menu.stock}개` : `발급 ${used}개 · 수량 제한 없음`) : '발급 수 읽는 중'}</small>
+                {menu.name} · {menu.cost} coin · <b className={`live-status ${menu.enabled && stock.ok ? 'approved' : 'rejected'}`}>{label}</b>
+                <small className="menu-stock">{componentsText(menu.components, items)}{vouchersLoaded ? ` · 발급 ${issued[menu.id] ?? 0}장` : ''}</small>
+                {isEditing && (
+                  <span className="menu-edit">
+                    <label className="field narrow">가격(코인)<input type="number" min={1} max={20} value={editing.cost} onChange={(event) => setEditing({ ...editing, cost: Number(event.target.value) })} /></label>
+                    <ComponentPicker items={items} value={editing.components} onChange={(next) => setEditing({ ...editing, components: next })} />
+                    <span className="live-buttons">
+                      <button onClick={() => void saveEdit()}>저장</button>
+                      <button className="ghost" onClick={() => setEditing(null)}>그만두기</button>
+                    </span>
+                  </span>
+                )}
               </span>
-              <span className="live-buttons">
-                <button onClick={() => toggle(menu)}>{menu.enabled ? '품절 처리' : '다시 판매'}</button>
-                <button onClick={() => changeStock(menu)}>수량</button>
-                <button className="ghost" onClick={() => remove(menu)}>삭제</button>
-              </span>
+              {!isEditing && (
+                <span className="live-buttons">
+                  <button onClick={() => void save(menus.map((item) => (item.id === menu.id ? { ...item, enabled: !menu.enabled } : item)), menu.enabled ? `${menu.name} 판매를 멈췄어요.` : `${menu.name}을(를) 다시 팔아요.`)}>{menu.enabled ? '판매 중지' : '다시 판매'}</button>
+                  <button onClick={() => setEditing({ id: menu.id, cost: menu.cost, components: { ...menu.components } })}>가격·구성</button>
+                  <button className="ghost" onClick={() => remove(menu)}>삭제</button>
+                </span>
+              )}
             </li>
           )
         })}
@@ -136,34 +245,14 @@ export function AdminMenus({ vouchers, vouchersLoaded }: { vouchers: StoredVouch
 
       <h3>메뉴 추가</h3>
       <div className="live-row">
-        <label className="field wide">메뉴 이름<input value={name} onChange={(event) => setName(event.target.value)} placeholder="예: 팝콘 한 봉지" maxLength={20} /></label>
-        <label className="field narrow">코인<input type="number" min={1} max={20} value={cost} onChange={(event) => setCost(Number(event.target.value))} /></label>
-        <label className="field narrow">수량<input type="number" min={1} value={stock} onChange={(event) => setStock(event.target.value)} placeholder="제한 없음" /></label>
+        <label className="field wide">메뉴 이름<input value={name} onChange={(event) => setName(event.target.value)} placeholder="예: 독도 세트" maxLength={20} /></label>
+        <label className="field narrow">가격(코인)<input type="number" min={1} max={20} value={cost} onChange={(event) => setCost(Number(event.target.value))} /></label>
+      </div>
+      <ComponentPicker items={items} value={components} onChange={setComponents} />
+      <div className="live-row">
         <button className="primary-button" onClick={add}>메뉴 추가</button>
       </div>
       </>)}
     </article>
   )
-}
-
-/**
- * 운영진이 로그인해 있는 동안 계속 돌면서, 수량만큼 교환권이 발급된 메뉴를 자동으로 품절 처리합니다.
- * 메뉴와 교환권을 서버에서 다 읽은 뒤에만 저장합니다(읽기 전 값으로 덮어쓰지 않도록).
- */
-export function AdminStockSync({ vouchers, vouchersLoaded }: { vouchers: StoredVoucher[]; vouchersLoaded: boolean }) {
-  const { menus, status } = useMenus()
-  const saving = useRef(false)
-
-  useEffect(() => {
-    if (status !== 'ready' || !vouchersLoaded || saving.current) return
-    const issued = countIssuedByMenu(vouchers)
-    const full = menus.filter((menu) => menu.enabled && menu.stock !== undefined && (issued[menu.id] ?? 0) >= menu.stock)
-    if (full.length === 0) return
-    saving.current = true
-    void saveMenus(menus.map((menu) => (full.includes(menu) ? { ...menu, enabled: false } : menu)))
-      .catch(() => undefined)
-      .finally(() => { saving.current = false })
-  }, [menus, status, vouchers, vouchersLoaded])
-
-  return null
 }
