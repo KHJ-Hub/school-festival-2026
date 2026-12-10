@@ -13,7 +13,7 @@ export function VisitorSteps() {
   return (
     <section className="popup-intro" aria-label="관람객 체험 단계">
       <details className="popup-card popup-fold" open>
-        <summary><h2>이렇게 즐겨요</h2></summary>
+        <summary><h2>배정상회 이용법</h2></summary>
         <ol className="popup-steps">
           {STEPS.map((step) => (
             <li key={step.no} className={step.tone}>

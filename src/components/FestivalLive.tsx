@@ -33,7 +33,7 @@ import {
 } from '../data/store'
 import { creditLabel } from '../credits'
 import { Barcode } from './Barcode'
-import { VoucherArt } from './VoucherArt'
+import { VoucherArt, snackEmoji } from './VoucherArt'
 import type { AppMode } from './ModeSwitcher'
 import type { Account } from './nicknameRules'
 import './FestivalLive.css'
@@ -73,6 +73,23 @@ function probeBuilt(): Record<number, boolean> {
 }
 const BUILT = probeBuilt()
 const SAVE_FAILED = '저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'
+/** 배정상회 안내 문구(화면 문구만 모아 둔 곳) */
+const SHOP_TEXT = {
+  welcome: '어서 오세요, 단골 등록 완료! 학번을 한 번 더 확인하고, 아래에서 코인을 적립해요.',
+  requested: '적립 신청 완료! 사장님이 확인 후 코인을 쏴드릴게요 💸',
+  noCoins: '코인이 부족합니다.',
+  soldOut: '아이고, 다 팔렸어요! 다른 물건을 골라 주세요.',
+  showBarcode: '계산대에서 이 바코드를 보여 주세요.',
+  used: '이미 사용되었습니다',
+  cancelled: '취소된 교환권입니다',
+  unknown: '사용할 수 없는 교환권입니다',
+}
+/** 랭킹 1·2·3등 칭호 */
+const HONORS: Record<number, { icon: string; title: string }> = {
+  1: { icon: '👑', title: '왕단골' },
+  2: { icon: '🥈', title: '큰손 단골' },
+  3: { icon: '🥉', title: '단골손님' },
+}
 
 function safe<T>(run: () => T, fallback: T): T {
   try {
@@ -166,7 +183,7 @@ export function StudentIdBox({ me, busy, onEnter, onReroll, onLeave, prefill }: 
           <div>
             <small>랭킹에는 이 이름으로 나와요</small>
             <strong>{me.nickname}</strong>
-            <small>{done || '누가 누구인지는 운영진만 알아요. 아래에서 코인 신청을 시작해 보세요.'}</small>
+            <small>{done || SHOP_TEXT.welcome}</small>
           </div>
         </div>
         <div className="live-buttons">
@@ -182,11 +199,11 @@ export function StudentIdBox({ me, busy, onEnter, onReroll, onLeave, prefill }: 
     <section className="panel live-id">
       <div className="live-head">
         <div className="live-title-row">
-          <h2>학생 등록</h2>
+          <h2>단골 등록</h2>
           <span className={`live-badge ${built ? 'done' : 'todo'}`}>{creditLabel(1, built)}</span>
         </div>
       </div>
-      {prefill && studentId === prefill.studentId && <p className="live-message try-hello" role="status">선생님 체험용 학번이에요. 아래 [등록 / 다시 들어오기]만 눌러 주세요.</p>}
+      {prefill && studentId === prefill.studentId && <p className="live-message try-hello" role="status">선생님 체험용 학번이에요. 아래 [단골 등록 / 다시 오기]만 눌러 주세요.</p>}
       <div className="live-id-fields">
         <label>
           학번 (숫자 5자리)
@@ -198,9 +215,9 @@ export function StudentIdBox({ me, busy, onEnter, onReroll, onLeave, prefill }: 
         </label>
       </div>
       <div className="live-id-action">
-        <button className="primary-button" onClick={() => void submit()} disabled={busy || working}>{busy ? '연결 중…' : working ? '확인 중…' : '등록 / 다시 들어오기'} <span>→</span></button>
+        <button className="primary-button" onClick={() => void submit()} disabled={busy || working}>{busy ? '연결 중…' : working ? '확인 중…' : '단골 등록 / 다시 오기'} <span>→</span></button>
       </div>
-      <p className="live-empty">랭킹 이름은 자동으로 지어져요(예: 배고픈고래). 이미 등록했다면 같은 학번·이름으로 다시 들어와요.</p>
+      <p className="live-empty">랭킹 이름은 자동으로 지어져요(예: 배고픈고래). 이미 단골이라면 같은 학번·이름으로 다시 들어와요.</p>
       {error && <p className="live-error" role="alert">{error}</p>}
     </section>
   )
@@ -254,7 +271,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
   }
 
   const submitRequest = async () => {
-    if (requestLocked) return report(2, requestApproved ? '코인 적립 신청은 한 번만 할 수 있어요.' : '이미 신청했어요. 운영진이 승인할 때까지 기다려 주세요.', false)
+    if (requestLocked) return report(2, requestApproved ? '코인 적립 신청은 한 번만 할 수 있어요.' : SHOP_TEXT.requested, false)
     const result = safe(() => createCoinRequest(mine.requests, studentId, amount), { ok: false, message: '오류가 났어요. 코드를 확인해 보세요.', requests: mine.requests })
     const created = result.ok ? result.requests.find((request) => !mine.requests.some((old) => old.id === request.id)) : undefined
     if (created) {
@@ -265,14 +282,15 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
       }
     }
     if (created) setRequestOpen(false)
-    report(2, result.message || (result.ok ? '신청했어요. 운영진에게 실물 코인을 내고 승인을 기다려요.' : ''), result.message === NOT_BUILT)
+    // 성공하면 배정상회 문구로, 실패하면 학생 함수가 정한 문구를 그대로 보여 줍니다.
+    report(2, result.ok ? SHOP_TEXT.requested : result.message, result.message === NOT_BUILT)
   }
 
   const exchange = async (menuId: string) => {
     if (exchangedAll) return report(5, '교환권은 한 사람당 한 번만 받을 수 있어요.', false)
     const menu = safe(() => findEnabledMenu(menus, menuId), undefined)
-    if (!menu) return report(1, '품절된 메뉴예요. 다른 메뉴를 골라 주세요.', false)
-    if (!safe(() => canAffordMenu(balance, menu), false)) return report(1, '코인이 부족해요.', false)
+    if (!menu) return report(1, SHOP_TEXT.soldOut, false)
+    if (!safe(() => canAffordMenu(balance, menu), false)) return report(1, SHOP_TEXT.noCoins, false)
     const result = safe(() => issueVoucher(mine.vouchers, studentId, menu, balance), { ok: false, message: '오류가 났어요. 코드를 확인해 보세요.', vouchers: mine.vouchers })
     const created = result.ok ? result.vouchers.find((voucher) => !mine.vouchers.some((old) => old.id === voucher.id)) : undefined
     if (created) {
@@ -280,11 +298,11 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
       const saved = await exchangeVoucher(studentId, menuList.find((item) => item.id === menu.id) ?? { ...menu, components: {} })
       if (!saved.ok) {
         if (saved.reason === 'already') return report(5, '교환권은 한 사람당 한 번만 받을 수 있어요.', false)
-        if (saved.reason === 'soldout') return report(1, '품절된 메뉴예요. 다른 메뉴를 골라 주세요.', false)
+        if (saved.reason === 'soldout') return report(1, SHOP_TEXT.soldOut, false)
         return report(5, '사람이 몰려서 교환하지 못했어요. 잠시 뒤 다시 눌러 주세요.', false)
       }
     }
-    report(5, result.message || (result.ok ? `${menu.name} 교환권을 받았어요.` : ''), result.message === NOT_BUILT)
+    report(5, result.ok ? `${menu.name} 교환권이 나왔어요! 아래 교환권을 계산대에서 보여 주세요.` : result.message, result.message === NOT_BUILT)
   }
 
   const decide = async (requestId: string, decision: 'approve' | 'reject') => {
@@ -316,7 +334,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
     const found = all.vouchers.find((voucher) => voucher.id === voucherId)
     if (!found) {
       setScanned(null)
-      return report(6, `"${code.trim()}"는 없는 교환권이에요. 다시 스캔해 주세요.`, false)
+      return report(6, SHOP_TEXT.unknown, false)
     }
     // 쓴 코인이 모은 코인보다 많거나 교환권이 너무 많으면 자동으로 쓰지 않고 멈춥니다(코인 없이 만든 교환권 막기).
     const problem = found.status === 'issued' ? studentSummary(found.studentId).problem : ''
@@ -346,7 +364,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
 구성품 재고와 코인이 돌아가고, 학생은 다시 교환할 수 있어요.`)) return
     const result = await cancelExchange(voucher.studentId, voucher.id)
     if (result.ok) return report(6, '교환을 취소했어요. 재고와 코인이 돌아갔어요.', false)
-    report(6, result.reason === 'used' ? '이미 사용한 교환권은 취소할 수 없어요.' : result.reason === 'cancelled' ? '이미 취소된 교환권이에요.' : result.reason === 'missing' ? '없는 교환권이에요.' : SAVE_FAILED, false)
+    report(6, result.reason === 'used' ? '이미 사용된 교환권은 취소할 수 없어요.' : result.reason === 'cancelled' ? SHOP_TEXT.cancelled : result.reason === 'missing' ? SHOP_TEXT.unknown : SAVE_FAILED, false)
   }
 
   return (
@@ -354,18 +372,18 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
       {message && <div className={`live-message ${Object.values(lastNotBuilt).some(Boolean) ? 'todo' : ''}`} role="status">{message}</div>}
 
       {mode === 'student' && !studentId && (
-        <div className="live-message" role="status">위에서 학번·이름으로 등록하면 코인 신청을 시작할 수 있어요.</div>
+        <div className="live-message" role="status">위에서 학번·이름으로 단골 등록을 하면 코인을 적립할 수 있어요.</div>
       )}
 
       {mode === 'student' && studentId && (
         <>
-          <Section no={2} title="코인 적립 신청" desc="받은 실물 코인 수를 신청하면 운영진이 코인을 회수하고 승인해요." built={BUILT[2]} open={requestOpen} onToggle={setRequestOpen} folded={`신청 ${mine.requests.length}건 · 기다리는 중 ${mine.requests.filter((request) => request.status === 'pending').length}건`}>
+          <Section no={2} title="코인 적립 신청" desc="받은 실물 코인 수를 적어 신청하면, 사장님이 코인을 받고 확인해 드려요." built={BUILT[2]} open={requestOpen} onToggle={setRequestOpen} folded={`신청 ${mine.requests.length}건 · 기다리는 중 ${mine.requests.filter((request) => request.status === 'pending').length}건`}>
             {requestLocked ? (
-              <p className="live-message">{requestApproved ? '코인을 받았어요! 적립 신청은 한 번만 할 수 있어요.' : '신청했어요. 운영진이 승인하면 코인이 들어와요.'}</p>
+              <p className="live-message">{requestApproved ? '코인 적립 완료! 적립 신청은 한 번만 할 수 있어요.' : SHOP_TEXT.requested}</p>
             ) : (
               <div className="live-row">
                 <input type="number" min={1} value={amount} onChange={(event) => setAmount(Number(event.target.value))} aria-label="신청할 코인 수" />
-                <button className="primary-button" onClick={() => void submitRequest()}>신청하기 <span>→</span></button>
+                <button className="primary-button" onClick={() => void submitRequest()}>코인 적립 신청 <span>→</span></button>
               </div>
             )}
             <ul className="live-list one-line">
@@ -376,29 +394,32 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
           </Section>
 
           <Section no={3} title="내 코인" desc={exchangedAll ? '교환을 마쳤어요. 모은 코인은 랭킹 점수로 남아요.' : '교환에 쓸 수 있는 코인과 지금까지 모은 코인이에요.'} built={BUILT[3]}>
-            <div className="live-numbers">
+            <div className="live-numbers coin-coupons">
               {/* 교환은 한 번뿐이라, 교환한 뒤에는 남은 코인 대신 "교환 완료"를 보여 줍니다. */}
               {exchangedAll
-                ? <div className="done"><small>간식 교환</small><strong>교환 완료 ✓</strong></div>
-                : <div><small>교환에 쓸 수 있는 코인</small><strong>{balance} coin</strong></div>}
-              <div><small>지금까지 모은 코인</small><strong>{earned} coin</strong></div>
+                ? <div className="done coupon"><strong>교환 완료 ✓</strong><small>간식 교환</small></div>
+                : <div className="coupon"><strong>{balance}<span> coin</span></strong><small>교환에 쓸 수 있는 코인</small></div>}
+              <div className="coupon"><strong>{earned}<span> coin</span></strong><small>지금까지 모은 코인</small></div>
             </div>
           </Section>
 
-          <Section no={5} title="간식 교환" desc="모은 코인으로 원하는 간식 하나를 골라요. 교환은 한 번만 할 수 있어요." built={BUILT[5]} open={exchangeOpen} onToggle={setExchangeOpen} folded={exchangedAll ? `교환 완료 ✓ · ${mine.vouchers.filter((voucher) => voucher.status !== 'cancelled').map((voucher) => voucherMenuName(voucher, menus)).join(', ')}` : '아직 교환하지 않았어요.'}>
-            {exchangedAll && <p className="live-message">교환을 마쳤어요. 아래 교환권을 부스에서 보여 주세요.</p>}
-            <ul className="live-list">
+          <Section no={5} title="간식 진열대" desc="모은 코인으로 원하는 간식 하나를 골라요. 교환은 한 번만 할 수 있어요." built={BUILT[5]} open={exchangeOpen} onToggle={setExchangeOpen} folded={exchangedAll ? `교환 완료 ✓ · ${mine.vouchers.filter((voucher) => voucher.status !== 'cancelled').map((voucher) => voucherMenuName(voucher, menus)).join(', ')}` : '아직 교환하지 않았어요.'}>
+            {exchangedAll && <p className="live-message">교환을 마쳤어요. 아래 교환권을 계산대에서 보여 주세요.</p>}
+            <ul className="shelf">
               {menus.map((menu) => (
-                <li key={menu.id} className={menu.enabled ? '' : 'sold-out'}>
-                  <span>{menu.name} · {menu.cost} coin</span>
+                <li key={menu.id} className={`shelf-item ${menu.enabled ? '' : 'sold-out'}`}>
+                  <span className="shelf-emoji" aria-hidden="true">{snackEmoji(menu.name)}</span>
+                  <span className="shelf-name">{menu.name}</span>
+                  <span className="price-tag" aria-label={`가격 ${menu.cost}코인`}>{menu.cost}<small>코인</small></span>
+                  {!menu.enabled && <span className="soldout-stamp" aria-hidden="true">품절</span>}
                   {!menu.enabled ? <button disabled>품절</button> : exchangedAll ? <button disabled>교환 완료</button> : <button onClick={() => void exchange(menu.id)}>교환하기</button>}
                 </li>
               ))}
-              {menus.length === 0 && <li><span>아직 메뉴가 없어요.</span></li>}
+              {menus.length === 0 && <li className="shelf-empty">아직 진열된 간식이 없어요.</li>}
             </ul>
           </Section>
 
-          <Section no={8} title="내 모바일 교환권" desc="부스에서 바코드를 보여 주면 운영진이 스캔해요." built={BUILT[8]}>
+          <Section no={8} title="내 교환권" desc="계산대에서 바코드를 보여 주면 사장님이 찍어 드려요." built={BUILT[8]}>
             {mine.vouchers.length === 0 ? <p className="live-empty">아직 받은 교환권이 없어요.</p> : (
               <div className="live-cards">
                 {mine.vouchers.map((voucher) => (
@@ -408,7 +429,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
                     <div className="gifticon-code">
                       <Barcode value={voucher.id} />
                       <small>{voucher.id}</small>
-                      <span>{voucher.status === 'issued' ? '부스에서 이 바코드를 보여 주세요' : voucher.status === 'used' ? '이미 사용한 교환권이에요' : '취소된 교환권이에요'}</span>
+                      <span>{voucher.status === 'issued' ? SHOP_TEXT.showBarcode : voucher.status === 'used' ? SHOP_TEXT.used : SHOP_TEXT.cancelled}</span>
                     </div>
                   </div>
                 ))}
@@ -420,7 +441,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
 
       {mode === 'admin' && isAdmin && (
         <>
-          <Section no={4} title="적립 신청 승인" desc="학생이 낸 실물 코인을 받은 뒤 승인해요. 누가 신청했는지 이름·학번이 함께 보여요." built={BUILT[4]} open={approveOpen} onToggle={setApproveOpen} folded={`기다리는 신청 ${pending.length}건`}>
+          <Section no={4} title="적립 신청 승인" desc="손님이 낸 실물 코인을 받은 뒤 승인해요. 누가 신청했는지 이름·학번이 함께 보여요." built={BUILT[4]} open={approveOpen} onToggle={setApproveOpen} folded={`기다리는 신청 ${pending.length}건`}>
             {pending.length === 0 ? <p className="live-empty">기다리는 신청이 없어요.</p> : (
               <ul className="live-list">
                 {pending.map((request) => (
@@ -433,7 +454,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
             )}
           </Section>
 
-          <Section no={6} title="교환권 바코드 스캔" desc="손님 폰의 바코드를 스캔하면 자동으로 사용 처리돼요. 스캐너가 없으면 코드를 직접 입력해도 돼요." open={scanOpen} onToggle={setScanOpen} folded={`아직 안 쓴 교환권 ${issued.length}장`}>
+          <Section no={6} title="계산대 · 교환권 스캔" desc="손님 폰의 바코드를 스캔하면 자동으로 처리돼요. 스캐너가 없으면 코드를 직접 입력해도 돼요." open={scanOpen} onToggle={setScanOpen} folded={`아직 안 쓴 교환권 ${issued.length}장`}>
             <form className="live-row" onSubmit={(event) => { event.preventDefault(); if (scanCode.trim()) void scanVoucher(scanCode) }}>
               <input value={scanCode} onChange={(event) => setScanCode(event.target.value)} placeholder="여기에 스캔 (예: K7F2Q9AB)" aria-label="교환권 바코드 값" autoComplete="off" />
               <button className="primary-button" type="submit">스캔 <span>→</span></button>
@@ -506,6 +527,7 @@ export function RankingBoard() {
     <section className="board">
       <div className="board-head">
         <div>
+          <p className="board-arcade" aria-hidden="true">★ HIGH SCORE ★</p>
           <h2>코인 랭킹 TOP 10</h2>
           <p>지금까지 모은 코인 순위예요. 1위는 시크릿 박스에 도전!</p>
         </div>
@@ -522,16 +544,17 @@ export function RankingBoard() {
           <ol className="board-podium">
             {podium.map((row, index) => row ? (
               <li key={row.rank} className={`rank-${row.rank}`}>
-                <span className="board-medal" aria-hidden="true">{row.rank === 1 ? '👑' : row.rank === 2 ? '🥈' : '🥉'}</span>
+                <span className="board-medal" aria-hidden="true">{HONORS[row.rank]?.icon}</span>
+                <span className="board-honor">{HONORS[row.rank]?.title}</span>
                 <b>{row.rank}위</b>
                 <strong>{row.nickname}</strong>
-                <em>{row.total} coin</em>
+                <em>{row.total}<small> coin</small></em>
               </li>
             ) : <li key={`empty-${index}`} className="empty" aria-hidden="true" />)}
           </ol>
           {rest.length > 0 && (
             <ol className="board-list">
-              {rest.map((row) => <li key={row.rank}><b>{row.rank}위</b><span>{row.nickname}</span><strong>{row.total} coin</strong></li>)}
+              {rest.map((row) => <li key={row.rank}><b>{row.rank}위</b><span>{row.nickname}</span><strong>{row.total}<small> coin</small></strong></li>)}
             </ol>
           )}
         </>

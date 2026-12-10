@@ -7,10 +7,10 @@ import type { TaskVoucher } from '../tasks/taskTypes'
  * 안내 문구는 동아리 학생들이 정한 말로 바꿔 넣으면 됩니다.
  */
 export const VOUCHER_USE_TEXT = {
-  missing: '없는 교환권이에요. 다시 스캔해 주세요.',
-  used: '이미 사용한 교환권이에요.',
-  cancelled: '취소된 교환권이에요.',
-  done: '스캔 완료! 사용 처리됐어요.',
+  missing: '사용할 수 없는 교환권입니다',
+  used: '이미 사용되었습니다',
+  cancelled: '취소된 교환권입니다',
+  done: '처리되었어요',
 }
 
 /** 아직 안 쓴(issued) 교환권만 used로 바꿉니다. 원래 목록은 고치지 않고 새 목록을 돌려줍니다. */

@@ -14,6 +14,8 @@ import { pickFreeNickname } from './components/autoNickname'
 import { VisitorSteps } from './components/PopupIntro'
 import { enterStudent, isNicknameTaken, loadOwnAccount, removeStudentRecords, renameStudent, resetAllStudents, resetStudent, saveRoster, useAdminData } from './data/store'
 import { ADMIN_EMAIL, auth } from './firebase'
+// 배정상회 레트로 테마: 다른 스타일을 덮어쓰도록 맨 마지막에 불러옵니다(디자인만 담당).
+import './retro.css'
 
 /** 이 기기에서 마지막으로 들어온 학번(새로고침해도 다시 들어오기). 학번만 저장하고 이름은 저장하지 않습니다. */
 const ME_KEY = 'festival-me'
@@ -110,10 +112,10 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={() => { setLab(false); setMode('student') }} aria-label="배정 팝팝스토어 첫 화면으로 이동">
-          <span className="brand-mark">F!</span>
+        <button className="brand" onClick={() => { setLab(false); setMode('student') }} aria-label="배정상회 첫 화면으로 이동">
+          <span className="brand-mark" aria-hidden="true">상</span>
           <span>
-            <strong>배정 팝팝스토어</strong>
+            <strong>배정상회</strong>
           </span>
         </button>
         <div className="header-actions">
@@ -124,13 +126,14 @@ function App() {
       <main>
         {/* 운영진 화면은 일하는 화면이라 제목을 작게 줄이고, 오른쪽에 잠그기 버튼을 둡니다. */}
         <section className={`hero ${!lab && mode === 'admin' ? 'compact' : ''}`}>
-          <div>
+          <div className="shop-sign">
             <p className="eyebrow hero-clubs">리틀 엔지니어 랩 <span>×</span> 보드게임 동아리 <span>×</span> 국제 이해 문화 탐구반</p>
-            <h1>배정 <em>팝팝스토어</em></h1>
+            <h1><span className="sign-name">배정상회</span>{!lab && mode === 'admin' && <em className="sign-owner">사장님 전용</em>}</h1>
+            <p className="sign-slogan">게임 한 판, 팝콘 한 봉!</p>
           </div>
           {!lab && mode === 'admin' && isAdmin && (
             <div className="hero-side">
-              <button className="live-reset" onClick={() => void signOut(auth)}>운영진 화면 잠그기</button>
+              <button className="live-reset" onClick={() => void signOut(auth)}>사장님 화면 잠그기</button>
             </div>
           )}
         </section>
@@ -146,7 +149,7 @@ function App() {
           <>
             <VisitorSteps />
             {isAdmin ? (
-              <div className="live-message" role="status">이 기기는 운영진으로 로그인되어 있어요. 운영진용 화면에서 잠그면 학생 화면을 쓸 수 있어요.</div>
+              <div className="live-message" role="status">이 기기는 사장님(운영진)으로 로그인되어 있어요. 사장님 화면에서 잠그면 손님 화면을 쓸 수 있어요.</div>
             ) : (
               <StudentIdBox me={me} busy={!user} onEnter={enter} onReroll={reroll} onLeave={leave} prefill={tryPrefill} />
             )}

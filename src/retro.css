@@ -1,0 +1,212 @@
+/*
+ * 배정상회 레트로 테마 (디자인 전용 파일)
+ * - App.tsx가 맨 마지막에 불러와서 다른 스타일 위에 덮어씁니다. 이 파일만 지우면 예전 디자인으로 돌아갑니다.
+ * - 색은 크림(바탕) · 남색(메인) · 빨강(포인트) 세 가지 위주입니다.
+ * - 픽셀 글꼴은 제목과 숫자(코인·가격·순위)에만 씁니다. 본문은 원래 글꼴(Gowun Dodum)을 그대로 씁니다.
+ * - 글꼴: 갈무리(Galmuri11 Bold) · SIL Open Font License 1.1 · src/assets/fonts/galmuri/OFL.md
+ */
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('./assets/fonts/galmuri/Galmuri11-Bold.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  --cream: #fbf3e0;
+  --paper: #fffaf0;
+  --cream-deep: #f1e2bf;
+  --navy: #1d2b5c;
+  --navy-soft: #3a4677;
+  --navy-tint: #e6e9f4;
+  --red: #c8322b;
+  --red-dark: #9a231d;
+  --red-tint: #fbe3df;
+  --tv: #0b1230;
+  --tv-red: #ff7a6b;
+  --tv-cream: #fff4d6;
+  --pixel: 'Galmuri11', 'Jua', sans-serif;
+  color: var(--navy);
+  background: var(--cream);
+}
+html body { background: var(--cream); color: var(--navy); }
+
+/* ── 상단 띠: 남색 가게 지붕 + 빨강·크림 차양 ───────────────────── */
+.app-shell .topbar { position: relative; background: var(--navy); border-bottom: 0; backdrop-filter: none; color: var(--cream); }
+.app-shell .topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -12px; height: 12px; background: repeating-linear-gradient(90deg, var(--red) 0 22px, var(--cream) 22px 44px); border-bottom: 2px solid var(--navy); pointer-events: none; }
+.app-shell .brand { color: var(--cream); }
+.app-shell .brand-mark { border-radius: 4px; background: var(--red); color: var(--cream); font-family: var(--pixel); box-shadow: 3px 3px 0 #0b1230; border: 2px solid var(--cream); transform: rotate(-4deg); }
+.app-shell .brand strong { font-family: var(--pixel); letter-spacing: .04em; color: var(--cream); }
+.app-shell .mode-switcher { background: #ffffff1f; border: 1px solid #ffffff33; }
+.app-shell .mode-switcher button { color: var(--cream); }
+.app-shell .mode-switcher button.active { background: var(--cream); color: var(--navy); }
+
+/* ── 큰 간판: 배정상회 + 소개 한 줄 ─────────────────────────── */
+.app-shell .hero { display: block; padding-top: 34px; }
+.app-shell .hero::before { display: none; }
+.shop-sign { position: relative; padding: 18px 22px 20px; text-align: center; background: var(--navy); color: var(--cream); border: 4px solid var(--navy); outline: 3px solid var(--cream); outline-offset: -10px; border-radius: 6px; box-shadow: 6px 6px 0 var(--red); }
+/* 간판을 거는 못 네 개 */
+.shop-sign::before, .shop-sign::after { content: ''; position: absolute; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--cream); box-shadow: 0 calc(100% + 0px) 0 transparent; }
+.shop-sign::before { left: 8px; }
+.shop-sign::after { right: 8px; }
+.app-shell .shop-sign .hero-clubs { margin: 6px 0 8px; color: #d8dcf0; font: 14px/1.5 'Gowun Dodum', sans-serif; font-weight: 700; letter-spacing: 0; }
+.app-shell .shop-sign .hero-clubs span { color: var(--tv-red); }
+.app-shell .shop-sign h1 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; margin: 0; white-space: normal; color: var(--cream); font: 64px/1.1 var(--pixel); letter-spacing: .08em; text-shadow: 4px 4px 0 var(--red); }
+.app-shell .shop-sign h1 .sign-name { white-space: nowrap; }
+.app-shell .shop-sign h1 .sign-owner { padding: 6px 12px; border: 3px solid var(--cream); border-radius: 4px; background: var(--red); color: var(--cream); font: 22px/1.1 var(--pixel); letter-spacing: .04em; text-shadow: none; white-space: nowrap; transform: rotate(-3deg); }
+.sign-slogan { display: inline-block; margin: 12px 0 0; padding: 6px 18px; background: var(--red); color: var(--cream); border: 2px solid var(--cream); font-size: 18px; font-weight: 700; letter-spacing: .02em; }
+.app-shell .hero.compact { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 26px 0 8px; }
+.app-shell .hero.compact .shop-sign { padding: 12px 16px 14px; }
+.app-shell .hero.compact .shop-sign h1 { font-size: 38px; }
+.app-shell .hero.compact .hero-clubs { font-size: 13px; margin: 2px 0 4px; }
+.app-shell .hero.compact .sign-slogan { font-size: 15px; margin-top: 8px; }
+
+/* ── 카드(패널) 공통: 종이 + 남색 테두리 + 도장처럼 찍힌 그림자 ───────── */
+.app-shell .panel, .app-shell .popup-card { background: var(--paper); border: 2px solid var(--navy); border-radius: 8px; box-shadow: 4px 4px 0 var(--navy); }
+.app-shell .live-head h2, .app-shell .popup-card h2, .app-shell .admin-roster h3 { font-family: var(--pixel); color: var(--navy); letter-spacing: .02em; }
+.app-shell .live-head h2 { font-size: 24px; }
+.app-shell .live-head p { color: var(--navy-soft); font-size: 15px; line-height: 1.5; }
+.app-shell .live-badge.done { background: var(--navy-tint); color: var(--navy); border: 1px solid var(--navy); }
+.app-shell .live-badge.todo { background: var(--red-tint); color: var(--red-dark); border: 1px solid var(--red); }
+.app-shell .live-message { background: var(--navy-tint); color: var(--navy); border: 2px solid var(--navy); border-radius: 6px; font-size: 16px; line-height: 1.5; }
+.app-shell .live-message.todo { background: var(--red-tint); color: var(--red-dark); border-color: var(--red); }
+.app-shell .live-empty { color: var(--navy-soft); font-size: 15px; }
+.app-shell .live-error { color: var(--red-dark); }
+.app-shell .live-list li { background: var(--cream); border: 1px solid var(--cream-deep); font-size: 16px; }
+.app-shell .live-list button { background: var(--navy); color: var(--cream); border-radius: 6px; }
+.app-shell .live-list button.ghost { background: var(--cream-deep); color: var(--navy); }
+.app-shell .live-list button:disabled { background: #cfc8b8; color: #4b4b4b; }
+.app-shell .live-status.approved { color: var(--navy); font-weight: 700; }
+.app-shell .live-status.pending { color: var(--navy-soft); }
+.app-shell .live-status.rejected { color: var(--red-dark); font-weight: 700; }
+.app-shell input, .app-shell select, .app-shell textarea { border-color: var(--navy-soft); color: var(--navy); }
+.app-shell .live-id label, .app-shell .live-id-fields label, .app-shell .live-row .field { color: var(--navy-soft); }
+
+/* 버튼: 빨강 오락실 버튼 */
+.app-shell .primary-button { min-height: 48px; border: 2px solid var(--red-dark); border-radius: 6px; background: var(--red); color: var(--cream); font-size: 17px; box-shadow: 0 4px 0 var(--red-dark); }
+.app-shell .primary-button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-dark); }
+.app-shell .primary-button:disabled { opacity: .7; }
+.app-shell .live-toggle, .app-shell .popup-fold > summary::after { background: var(--cream); color: var(--navy); border: 2px solid var(--navy); border-radius: 6px; }
+.app-shell .live-reset { border: 2px solid var(--navy); border-radius: 6px; background: var(--paper); color: var(--navy); }
+
+/* 단골 등록 완료 칸 */
+.app-shell .live-id.registered { background: var(--paper); border-color: var(--navy); }
+.app-shell .live-check { background: var(--red); color: var(--cream); border-radius: 6px; }
+.app-shell .live-registered strong { color: var(--navy); font-family: var(--pixel); font-size: 24px; }
+.app-shell .live-registered small { color: var(--navy-soft); font-size: 15px; line-height: 1.5; }
+
+/* ── 이용법 안내 카드: 색을 세 가지로 통일 ─────────────────── */
+.app-shell .popup-steps li { background: var(--cream) !important; border: 2px dashed var(--navy-soft) !important; }
+.app-shell .popup-steps li b { color: var(--red) !important; font-family: var(--pixel); font-size: 12px; }
+.app-shell .popup-steps li strong { font-family: 'Jua', sans-serif; color: var(--navy); }
+.app-shell .popup-steps li span { color: var(--navy-soft); font-size: 15px; }
+
+/* ── 내 코인: 옛날 쿠폰(딱지) 카드 ─────────────────────────── */
+.coin-coupons { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.app-shell .coin-coupons .coupon { position: relative; padding: 18px 20px; text-align: center; background: var(--cream); border: 2px solid var(--navy); border-radius: 8px; box-shadow: inset 0 0 0 5px var(--cream), inset 0 0 0 7px var(--red); }
+/* 쿠폰 양옆 반달 홈 */
+.app-shell .coin-coupons .coupon::before, .app-shell .coin-coupons .coupon::after { content: ''; position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--paper); border: 2px solid var(--navy); }
+.app-shell .coin-coupons .coupon::before { left: -11px; clip-path: inset(0 0 0 50%); }
+.app-shell .coin-coupons .coupon::after { right: -11px; clip-path: inset(0 50% 0 0); }
+.app-shell .coin-coupons .coupon strong { margin: 0; font: 46px/1.1 var(--pixel); color: var(--red); }
+.app-shell .coin-coupons .coupon strong span { font-size: 22px; color: var(--navy); }
+.app-shell .coin-coupons .coupon small { margin-top: 8px; color: var(--navy); font-size: 17px; font-weight: 700; }
+.app-shell .coin-coupons .coupon.done { background: var(--cream); }
+.app-shell .coin-coupons .coupon.done strong { color: var(--navy); font-size: 32px; }
+
+/* ── 간식 진열대: 손글씨 가격표가 붙은 상품 카드 ───────────── */
+.shelf { margin: 14px 0 0; padding: 0 0 4px; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 14px; }
+.shelf-item { position: relative; padding: 18px 12px 12px; display: grid; gap: 8px; justify-items: center; text-align: center; background: var(--paper); border: 2px solid var(--navy); border-bottom-width: 8px; border-radius: 6px 6px 2px 2px; }
+.shelf-emoji { font-size: 52px; line-height: 1; }
+.shelf-name { min-height: 2.6em; display: grid; place-items: center; font-size: 17px; font-weight: 700; line-height: 1.3; word-break: keep-all; color: var(--navy); }
+/* 손글씨 가격표: 실로 매단 종이 꼬리표 */
+.price-tag { position: absolute; top: -12px; right: -6px; padding: 4px 10px 4px 16px; background: var(--cream); color: var(--red); border: 2px solid var(--red); border-radius: 3px 10px 10px 3px; font: 22px/1.1 var(--pixel); transform: rotate(8deg); box-shadow: 2px 2px 0 var(--navy); }
+.price-tag::before { content: ''; position: absolute; left: 5px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--red); }
+.price-tag small { margin-left: 2px; font: 700 12px 'Gowun Dodum', sans-serif; color: var(--navy); }
+.shelf-item button { width: 100%; min-height: 48px; border: 0; border-radius: 6px; background: var(--navy); color: var(--cream); font-size: 17px; font-weight: 700; }
+.shelf-item button:disabled { background: #cfc8b8; color: #3b3b3b; cursor: not-allowed; }
+.shelf-empty { grid-column: 1 / -1; padding: 16px; border: 2px dashed var(--navy-soft); border-radius: 6px; color: var(--navy-soft); text-align: center; }
+/* 품절: 상품은 흐리게, 빨간 도장은 선명하게 */
+.shelf-item.sold-out > :not(.soldout-stamp) { opacity: .42; }
+.shelf-item.sold-out .shelf-emoji { filter: grayscale(1); }
+.soldout-stamp { position: absolute; top: 4px; left: 50%; z-index: 1; width: 70px; height: 70px; margin-left: -35px; display: grid; place-items: center; border: 4px double var(--red); border-radius: 50%; background: #fffaf0cc; color: var(--red); font: 26px/1 var(--pixel); transform: rotate(-16deg); pointer-events: none; }
+
+/* ── 교환권: 옛날 종이 교환권 ──────────────────────────────── */
+.app-shell .live-cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.app-shell .gifticon { position: relative; overflow: visible; background: var(--paper); border: 2px solid var(--navy); border-radius: 8px; box-shadow: 4px 4px 0 var(--navy); }
+.app-shell .voucher-art.ticket-top { padding: 0 0 6px; background: var(--paper); border-radius: 6px 6px 0 0; overflow: hidden; }
+.ticket-label { margin: 0 0 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; background: var(--navy); color: var(--cream); font: 18px/1 var(--pixel); letter-spacing: .06em; width: 100%; box-sizing: border-box; }
+.ticket-label b { padding: 3px 8px; background: var(--red); border: 2px solid var(--cream); font-weight: 400; }
+.ticket-emoji { width: 96px; height: 96px; display: grid; place-items: center; font-size: 60px; line-height: 1; border: 3px dashed var(--red); border-radius: 50%; background: var(--cream); }
+.app-shell .voucher-stamp { top: 52px; left: calc(50% + 18px); border-color: var(--red); color: var(--red); font-family: var(--pixel); }
+.app-shell .gifticon .voucher-body h3 { margin: 6px 0 0; font: 26px/1.25 var(--pixel); color: var(--navy); word-break: keep-all; }
+/* 절취선 + 양옆 홈 */
+.app-shell .gifticon-code { position: relative; margin: 0; padding: 12px 12px 16px; border-top: 3px dashed var(--navy-soft); }
+.app-shell .gifticon-code::before, .app-shell .gifticon-code::after { content: ''; position: absolute; top: -13px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: 2px solid var(--navy); }
+.app-shell .gifticon-code::before { left: -13px; clip-path: inset(0 0 0 50%); }
+.app-shell .gifticon-code::after { right: -13px; clip-path: inset(0 50% 0 0); }
+.app-shell .gifticon-code span { color: var(--navy); font-size: 16px; font-weight: 700; }
+/* 바코드는 흰 바탕에 선명하게: 무늬·질감·효과 없음, 예전(64px)보다 크게 */
+.app-shell .gifticon-code .barcode { display: block; width: 100%; height: 84px; padding: 0; background: #fff; border: 0; border-block: 8px solid #fff; box-sizing: content-box; image-rendering: crisp-edges; shape-rendering: crispEdges; filter: none; opacity: 1; }
+.app-shell .gifticon.issued .gifticon-code { background: #fff; }
+.app-shell .gifticon-code small { color: #111; font-size: 15px; }
+
+/* ── 사장님 화면(계산대) ─────────────────────────────────── */
+.app-shell .scan-student { background: var(--navy-tint); color: var(--navy); border: 2px solid var(--navy); border-radius: 6px; }
+.app-shell .scan-student.warn { background: var(--red-tint); color: var(--red-dark); border-color: var(--red); }
+.app-shell .live-fold, .app-shell .class-group { background: var(--paper); border-color: var(--cream-deep); }
+.app-shell .admin-roster .live-list button { color: var(--navy); border-color: var(--navy-soft); }
+.app-shell .admin-roster .live-list button.ghost { color: var(--red-dark); background: var(--red-tint); border-color: var(--red-tint); }
+
+/* ── 랭킹 TV: 오락실 HIGH SCORE 화면 ────────────────────── */
+.app-shell .board { background: var(--tv); color: var(--tv-cream); border: 4px solid var(--navy); outline: 3px solid var(--red); outline-offset: -10px; border-radius: 10px; box-shadow: 6px 6px 0 var(--navy); padding: 30px 28px; }
+.board-arcade { margin: 0 0 6px; color: var(--tv-red); font: 18px/1 var(--pixel); letter-spacing: .3em; }
+.app-shell .board-head h2 { font: clamp(30px, 5vw, 56px)/1.15 var(--pixel); color: var(--tv-cream); letter-spacing: .03em; }
+.app-shell .board-head p { color: #e3e6f6; font-size: clamp(16px, 1.8vw, 22px); }
+.app-shell .board-live { background: #1b2550; color: var(--tv-cream); border: 1px solid #ffffff40; }
+.app-shell .board-live i { background: var(--tv-red); }
+.app-shell .board-empty { color: var(--tv-cream); font-size: clamp(20px, 2.6vw, 30px); }
+.app-shell .board-podium li { background: #18224a; border: 3px solid #3c4a86; border-radius: 6px; color: var(--tv-cream); }
+.app-shell .board-podium li.rank-1 { background: var(--red); border-color: var(--tv-cream); color: var(--tv-cream); }
+.app-shell .board-podium li.rank-2, .app-shell .board-podium li.rank-3 { background: #18224a; }
+.app-shell .board-podium li.empty { background: transparent; border: 0; }
+.board-honor { padding: 3px 10px; border: 2px solid currentColor; border-radius: 4px; font-size: clamp(14px, 1.6vw, 20px); font-weight: 700; }
+.app-shell .board-podium b { font: clamp(18px, 2vw, 26px) var(--pixel); opacity: 1; }
+.app-shell .board-podium strong { font: 700 clamp(22px, 3vw, 36px) 'Gowun Dodum', sans-serif; }
+.app-shell .board-podium em { font: clamp(34px, 5vw, 68px)/1.1 var(--pixel); color: var(--tv-cream); }
+.app-shell .board-podium li:not(.rank-1) em { color: #ffe08a; }
+.app-shell .board-podium em small, .app-shell .board-list strong small { font-size: .45em; }
+.app-shell .board-list li { background: #131c40; border: 2px solid #2b3768; border-radius: 6px; font-size: clamp(18px, 2.2vw, 26px); }
+.app-shell .board-list b { color: var(--tv-red); font-family: var(--pixel); }
+.app-shell .board-list span { font-weight: 700; }
+.app-shell .board-list strong { color: #ffe08a; font: clamp(24px, 3vw, 38px) var(--pixel); }
+.app-shell .board .live-badge.done { background: #1b2550; color: var(--tv-cream); border-color: #ffffff40; }
+
+/* ── 바닥글 ─────────────────────────────────────────────── */
+.app-shell footer { background: var(--navy); color: #d8dcf0; border-top: 4px solid var(--red); }
+.app-shell footer a { color: var(--tv-cream); }
+
+/* ── 휴대폰 화면 ────────────────────────────────────────── */
+@media (max-width: 780px) {
+  .app-shell .hero, .app-shell .hero.compact { padding: 26px 0 4px; }
+  .app-shell .hero.compact { grid-template-columns: 1fr; }
+}
+@media (max-width: 500px) {
+  .app-shell .brand strong { font-size: 20px; }
+  .shop-sign { padding: 16px 12px 16px; }
+  .app-shell .shop-sign h1 { font-size: 46px; letter-spacing: .04em; text-shadow: 3px 3px 0 var(--red); }
+  .app-shell .hero.compact .shop-sign h1 { font-size: 32px; }
+  .app-shell .shop-sign h1 .sign-owner { font-size: 18px; }
+  .app-shell .shop-sign .hero-clubs { font-size: 12px; }
+  .sign-slogan { font-size: 16px; padding: 5px 12px; }
+  .app-shell .live-head h2 { font-size: 22px; }
+  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .shelf-name { font-size: 16px; }
+  .app-shell .coin-coupons .coupon strong { font-size: 42px; }
+  .app-shell .board { padding: 22px 14px; }
+}
+@media (max-width: 360px) {
+  .app-shell .shop-sign h1 { font-size: 38px; }
+  .shelf { gap: 22px 8px; }
+  .price-tag { font-size: 19px; }
+}
