@@ -1,7 +1,8 @@
 /*
  * 배정상회 레트로 테마 (디자인 전용 파일)
  * - App.tsx가 맨 마지막에 불러와서 다른 스타일 위에 덮어씁니다. 이 파일만 지우면 예전 디자인으로 돌아갑니다.
- * - 색은 크림(바탕) · 남색(메인) · 빨강(포인트) 세 가지 위주입니다.
+ * - 색은 크림(바탕) · 간판 초록(메인) · 빨강(포인트) 세 가지 위주입니다. 옛날 ○○상회 간판처럼 초록 바탕에 크림 글씨를 씁니다.
+ * - 변수 이름(--navy 등)은 예전 그대로 두고 값만 초록으로 바꿨습니다.
  * - 픽셀 글꼴은 제목과 숫자(코인·가격·순위)에만 씁니다. 본문은 원래 글꼴(Gowun Dodum)을 그대로 씁니다.
  * - 글꼴: 갈무리(Galmuri11 Bold) · SIL Open Font License 1.1 · src/assets/fonts/galmuri/OFL.md
  */
@@ -16,13 +17,13 @@
   --cream: #fbf3e0;
   --paper: #fffaf0;
   --cream-deep: #f1e2bf;
-  --navy: #1d2b5c;
-  --navy-soft: #3a4677;
-  --navy-tint: #e6e9f4;
+  --navy: #1f5235;
+  --navy-soft: #3e6a4c;
+  --navy-tint: #e2eedf;
   --red: #c8322b;
   --red-dark: #9a231d;
   --red-tint: #fbe3df;
-  --tv: #0b1230;
+  --tv: #0f2418;
   --tv-red: #ff7a6b;
   --tv-cream: #fff4d6;
   --pixel: 'Galmuri11', 'Jua', sans-serif;
@@ -31,11 +32,11 @@
 }
 html body { background: var(--cream); color: var(--navy); }
 
-/* ── 상단 띠: 남색 가게 지붕 + 빨강·크림 차양 ───────────────────── */
+/* ── 상단 띠: 초록 가게 지붕 + 빨강·크림 차양 ───────────────────── */
 .app-shell .topbar { position: relative; background: var(--navy); border-bottom: 0; backdrop-filter: none; color: var(--cream); }
 .app-shell .topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -12px; height: 12px; background: repeating-linear-gradient(90deg, var(--red) 0 22px, var(--cream) 22px 44px); border-bottom: 2px solid var(--navy); pointer-events: none; }
 .app-shell .brand { color: var(--cream); }
-.app-shell .brand-mark { border-radius: 4px; background: var(--red); color: var(--cream); font-family: var(--pixel); box-shadow: 3px 3px 0 #0b1230; border: 2px solid var(--cream); transform: rotate(-4deg); }
+.app-shell .brand-mark { border-radius: 4px; background: var(--red); color: var(--cream); font-family: var(--pixel); box-shadow: 3px 3px 0 #0f2418; border: 2px solid var(--cream); transform: rotate(-4deg); }
 .app-shell .brand strong { font-family: var(--pixel); letter-spacing: .04em; color: var(--cream); }
 .app-shell .mode-switcher { background: #ffffff1f; border: 1px solid #ffffff33; }
 .app-shell .mode-switcher button { color: var(--cream); }
@@ -49,7 +50,7 @@ html body { background: var(--cream); color: var(--navy); }
 .shop-sign::before, .shop-sign::after { content: ''; position: absolute; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--cream); box-shadow: 0 calc(100% + 0px) 0 transparent; }
 .shop-sign::before { left: 8px; }
 .shop-sign::after { right: 8px; }
-.app-shell .shop-sign .hero-clubs { margin: 6px 0 8px; color: #d8dcf0; font: 14px/1.5 'Gowun Dodum', sans-serif; font-weight: 700; letter-spacing: 0; }
+.app-shell .shop-sign .hero-clubs { margin: 6px 0 8px; color: #d6e8d2; font: 14px/1.5 'Gowun Dodum', sans-serif; font-weight: 700; letter-spacing: 0; }
 .app-shell .shop-sign .hero-clubs span { color: var(--tv-red); }
 .app-shell .shop-sign h1 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; margin: 0; white-space: normal; color: var(--cream); font: 64px/1.1 var(--pixel); letter-spacing: .08em; text-shadow: 4px 4px 0 var(--red); }
 .app-shell .shop-sign h1 .sign-name { white-space: nowrap; }
@@ -61,7 +62,7 @@ html body { background: var(--cream); color: var(--navy); }
 .app-shell .hero.compact .hero-clubs { font-size: 13px; margin: 2px 0 4px; }
 .app-shell .hero.compact .sign-slogan { font-size: 15px; margin-top: 8px; }
 
-/* ── 카드(패널) 공통: 종이 + 남색 테두리 + 도장처럼 찍힌 그림자 ───────── */
+/* ── 카드(패널) 공통: 종이 + 초록 테두리 + 도장처럼 찍힌 그림자 ───────── */
 .app-shell .panel, .app-shell .popup-card { background: var(--paper); border: 2px solid var(--navy); border-radius: 8px; box-shadow: 4px 4px 0 var(--navy); }
 .app-shell .live-head h2, .app-shell .popup-card h2, .app-shell .admin-roster h3 { font-family: var(--pixel); color: var(--navy); letter-spacing: .02em; }
 .app-shell .live-head h2 { font-size: 24px; }
@@ -162,13 +163,13 @@ html body { background: var(--cream); color: var(--navy); }
 .app-shell .board { background: var(--tv); color: var(--tv-cream); border: 4px solid var(--navy); outline: 3px solid var(--red); outline-offset: -10px; border-radius: 10px; box-shadow: 6px 6px 0 var(--navy); padding: 30px 28px; }
 .board-arcade { margin: 0 0 6px; color: var(--tv-red); font: 18px/1 var(--pixel); letter-spacing: .3em; }
 .app-shell .board-head h2 { font: clamp(30px, 5vw, 56px)/1.15 var(--pixel); color: var(--tv-cream); letter-spacing: .03em; }
-.app-shell .board-head p { color: #e3e6f6; font-size: clamp(16px, 1.8vw, 22px); }
-.app-shell .board-live { background: #1b2550; color: var(--tv-cream); border: 1px solid #ffffff40; }
+.app-shell .board-head p { color: #e1eedd; font-size: clamp(16px, 1.8vw, 22px); }
+.app-shell .board-live { background: #1a4530; color: var(--tv-cream); border: 1px solid #ffffff40; }
 .app-shell .board-live i { background: var(--tv-red); }
 .app-shell .board-empty { color: var(--tv-cream); font-size: clamp(20px, 2.6vw, 30px); }
-.app-shell .board-podium li { background: #18224a; border: 3px solid #3c4a86; border-radius: 6px; color: var(--tv-cream); }
+.app-shell .board-podium li { background: #163d2a; border: 3px solid #3f7a55; border-radius: 6px; color: var(--tv-cream); }
 .app-shell .board-podium li.rank-1 { background: var(--red); border-color: var(--tv-cream); color: var(--tv-cream); }
-.app-shell .board-podium li.rank-2, .app-shell .board-podium li.rank-3 { background: #18224a; }
+.app-shell .board-podium li.rank-2, .app-shell .board-podium li.rank-3 { background: #163d2a; }
 .app-shell .board-podium li.empty { background: transparent; border: 0; }
 .board-honor { padding: 3px 10px; border: 2px solid currentColor; border-radius: 4px; font-size: clamp(14px, 1.6vw, 20px); font-weight: 700; }
 .app-shell .board-podium b { font: clamp(18px, 2vw, 26px) var(--pixel); opacity: 1; }
@@ -176,14 +177,14 @@ html body { background: var(--cream); color: var(--navy); }
 .app-shell .board-podium em { font: clamp(34px, 5vw, 68px)/1.1 var(--pixel); color: var(--tv-cream); }
 .app-shell .board-podium li:not(.rank-1) em { color: #ffe08a; }
 .app-shell .board-podium em small, .app-shell .board-list strong small { font-size: .45em; }
-.app-shell .board-list li { background: #131c40; border: 2px solid #2b3768; border-radius: 6px; font-size: clamp(18px, 2.2vw, 26px); }
+.app-shell .board-list li { background: #112f20; border: 2px solid #2b5e40; border-radius: 6px; font-size: clamp(18px, 2.2vw, 26px); }
 .app-shell .board-list b { color: var(--tv-red); font-family: var(--pixel); }
 .app-shell .board-list span { font-weight: 700; }
 .app-shell .board-list strong { color: #ffe08a; font: clamp(24px, 3vw, 38px) var(--pixel); }
-.app-shell .board .live-badge.done { background: #1b2550; color: var(--tv-cream); border-color: #ffffff40; }
+.app-shell .board .live-badge.done { background: #1a4530; color: var(--tv-cream); border-color: #ffffff40; }
 
 /* ── 바닥글 ─────────────────────────────────────────────── */
-.app-shell footer { background: var(--navy); color: #d8dcf0; border-top: 4px solid var(--red); }
+.app-shell footer { background: var(--navy); color: #d6e8d2; border-top: 4px solid var(--red); }
 .app-shell footer a { color: var(--tv-cream); }
 
 /* ── 휴대폰 화면 ────────────────────────────────────────── */
