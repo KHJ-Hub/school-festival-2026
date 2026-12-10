@@ -211,3 +211,74 @@ html body { background: var(--cream); color: var(--navy); }
   .shelf { gap: 22px 8px; }
   .price-tag { font-size: 19px; }
 }
+
+/* ===== 상회 소품 (동네 가게 느낌) =====
+ * - 간판·제목: 굵은 손간판 글씨(Black Han Sans), 가격표: 매직 손글씨(Nanum Pen Script)
+ * - 간판은 함석판처럼 네 모서리에 나사를 박고, 아래에 "외상 사절" 쪽지를 붙입니다.
+ * - 랭킹 TV는 브라운관 느낌이라 픽셀 글씨를 그대로 둡니다.
+ * - 이 블록을 지우면 바로 앞의 초록 레트로 디자인으로 돌아갑니다. */
+:root {
+  --sign: 'Black Han Sans', 'Jua', sans-serif;
+  --hand: 'Nanum Pen Script', 'Gowun Dodum', cursive;
+  --kraft: #f3dfa6;
+  --screw: radial-gradient(circle at 40% 35%, #f4f1e6 0 1.5px, #9b9a8f 2.5px 4px, #5c5b53 4.5px 5px, transparent 5.5px);
+}
+
+/* 함석 간판: 나사 네 개 + 살짝 바랜 철판 결 */
+.shop-sign {
+  border-radius: 3px;
+  box-shadow: 0 6px 0 #11301f, 0 10px 18px #0003;
+  background:
+    var(--screw) 10px 10px / 14px 14px no-repeat,
+    var(--screw) calc(100% - 10px) 10px / 14px 14px no-repeat,
+    var(--screw) 10px calc(100% - 10px) / 14px 14px no-repeat,
+    var(--screw) calc(100% - 10px) calc(100% - 10px) / 14px 14px no-repeat,
+    repeating-linear-gradient(0deg, #ffffff08 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, #2a6644, var(--navy) 55%, #1a4530);
+}
+.shop-sign::before, .shop-sign::after { display: none; }
+.app-shell .shop-sign h1 { font: 66px/1.05 var(--sign); letter-spacing: .14em; text-shadow: 3px 3px 0 #0f2418; }
+.app-shell .hero.compact .shop-sign h1 { font-size: 40px; }
+.app-shell .shop-sign h1 .sign-owner { font: 24px/1 var(--hand); padding: 4px 12px; }
+
+/* 간판 밑 띠: 빨간 천 현수막처럼 */
+.sign-slogan { border-radius: 2px; font-family: var(--sign); font-weight: 400; letter-spacing: .06em; box-shadow: 2px 2px 0 #0f2418; }
+
+/* 간판 아래 붙은 종이 쪽지 */
+.shop-sign .sign-slogan::after {
+  content: '외상 사절 · 코인만 받습니다';
+  position: absolute; left: calc(100% + 10px); top: 50%;
+  padding: 3px 9px; white-space: nowrap;
+  background: #fffbe9; color: #3a3a3a; border: 1px solid #d8cfae;
+  font: 19px/1.1 var(--hand); letter-spacing: 0;
+  transform: translateY(-50%) rotate(4deg);
+  box-shadow: 1px 2px 0 #0002;
+}
+.sign-slogan { position: relative; }
+@media (max-width: 560px) {
+  .shop-sign .sign-slogan::after { left: 50%; top: calc(100% + 10px); transform: translateX(-50%) rotate(-2deg); }
+  .shop-sign { padding-bottom: 46px; }
+  .app-shell .hero.compact .shop-sign { padding-bottom: 40px; }
+}
+
+/* 제목 글씨도 손간판체로 */
+.app-shell .brand strong,
+.app-shell .live-head h2, .app-shell .popup-card h2, .app-shell .admin-roster h3,
+.app-shell .live-registered strong,
+.app-shell .gifticon .voucher-body h3 { font-family: var(--sign); font-weight: 400; letter-spacing: .03em; }
+.app-shell .brand-mark { font-family: var(--sign); }
+
+/* 가격표: 누런 종이에 매직으로 쓴 손글씨 */
+.price-tag {
+  background: var(--kraft); color: var(--red-dark); border: 1px solid #c9ad66; border-radius: 2px;
+  font: 30px/1 var(--hand); padding: 2px 10px 2px 16px;
+  transform: rotate(-6deg); box-shadow: 2px 3px 0 #0000002e;
+}
+.price-tag::before { background: #fff; border-color: #a8894a; }
+.price-tag small { font: 18px var(--hand); color: #3a3a3a; }
+
+/* 진열대: 나무 선반 */
+.shelf-item { border-bottom-color: #8a5a2b; box-shadow: 0 3px 0 #5e3b1a; }
+
+/* 코인 쿠폰 숫자: 도장 찍힌 느낌 */
+.app-shell .coin-coupons .coupon strong { font-family: var(--sign); font-weight: 400; }
