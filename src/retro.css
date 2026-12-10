@@ -271,11 +271,11 @@ html body { background: var(--cream); color: var(--navy); }
 /* 가격표: 누런 종이에 매직으로 쓴 손글씨 */
 .price-tag {
   background: var(--kraft); color: var(--red-dark); border: 1px solid #c9ad66; border-radius: 2px;
-  font: 30px/1 var(--hand); padding: 2px 10px 2px 16px;
+  font: 42px/.9 var(--hand); padding: 4px 12px 2px 18px;
   transform: rotate(-6deg); box-shadow: 2px 3px 0 #0000002e;
 }
 .price-tag::before { background: #fff; border-color: #a8894a; }
-.price-tag small { font: 18px var(--hand); color: #3a3a3a; }
+.price-tag small { margin-left: 3px; font: 22px var(--hand); color: #3a3a3a; }
 
 /* 진열대: 나무 선반 */
 .shelf-item { border-bottom-color: #8a5a2b; box-shadow: 0 3px 0 #5e3b1a; }
