@@ -282,3 +282,8 @@ html body { background: var(--cream); color: var(--navy); }
 
 /* 코인 쿠폰 숫자: 도장 찍힌 느낌 */
 .app-shell .coin-coupons .coupon strong { font-family: var(--sign); font-weight: 400; }
+
+/* 간식 그림: 직접 그린 옛날 인쇄물 느낌 (src/components/SnackIcon.tsx) */
+.snack-art { display: block; width: 1.4em; height: 1.4em; }
+.shelf-emoji { display: grid; place-items: center; height: 76px; }
+.snack-emoji-faded { filter: sepia(.55) saturate(.85) contrast(1.05); }

@@ -2,6 +2,7 @@
  * 교사 관리 파일: 모바일 교환권 윗부분(옛날 종이 교환권 모양). 메뉴 이름에 맞는 간식 이모지를 보여 주고,
  * 사용·취소된 교환권에는 도장을 찍습니다. 그림은 이모지와 CSS로만 만들어 저작권 걱정이 없습니다.
  */
+import { SnackIcon } from './SnackIcon'
 
 /**
  * 메뉴 이름 → 간식 이모지. 위에서부터 먼저 맞는 줄을 씁니다.
@@ -35,7 +36,7 @@ export function VoucherArt({ menuName, status }: { menuName: string; status: 'is
   return (
     <div className="voucher-art ticket-top">
       <p className="ticket-label"><span>배정상회</span><b>교환권</b></p>
-      <span className="ticket-emoji" aria-hidden="true">{snackEmoji(menuName)}</span>
+      <span className="ticket-emoji" aria-hidden="true"><SnackIcon menuName={menuName} fallback={snackEmoji(menuName)} /></span>
       {status !== 'issued' && <span className="voucher-stamp">{status === 'used' ? <>사용<br />완료</> : <>취소<br />됨</>}</span>}
     </div>
   )
