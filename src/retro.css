@@ -331,3 +331,8 @@ html body { background: var(--cream); color: var(--navy); }
   .app-shell main .hero:not(.compact) { display: none; }
   .app-shell main .hero.compact { display: flex; justify-content: flex-end; padding: 14px 0 0; }
 }
+
+/* ── 교환권 도장: 사용 완료/취소됨 도장을 그림 한가운데에 크게 ── */
+.app-shell .voucher-art .voucher-stamp { top: 102px; left: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%) rotate(-14deg); background: #fffdf6aa; border-width: 5px; font-size: 26px; line-height: 1.15; letter-spacing: .04em; z-index: 2; }
+/* 간식 그림 둘레의 빨간 점선 원은 없앰(무슨 표시인지 헷갈리고 도장과 겹쳐 보임) */
+.app-shell .ticket-emoji { border: 0; background: transparent; }
