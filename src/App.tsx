@@ -112,6 +112,14 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
+        {/* 컴퓨터 화면(넓은 화면)에서만 보이는 맨 위 간판. 폰에서는 아래 큰 간판을 씁니다(retro.css). */}
+        <div className="top-sign" aria-hidden="true">
+          <span className="top-sign-clubs">리틀엔지니어랩 <span>×</span> 보드게임동아리 <span>×</span> 국제이해문화탐구반</span>
+          <span className="top-sign-row">
+            <strong>배정상회</strong>
+            {!lab && mode === 'admin' && <em>사장님 전용</em>}
+          </span>
+        </div>
         <div className="header-actions">
           <ModeSwitcher mode={lab ? ('' as AppMode) : mode} onChange={(next) => { setLab(false); setMode(next) }} />
         </div>
