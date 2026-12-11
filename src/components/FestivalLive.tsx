@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   StudentVoucherCard,
   calculateCoinBalance,
@@ -287,7 +287,21 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
     report(2, result.ok ? SHOP_TEXT.requested : result.message, result.message === NOT_BUILT)
   }
 
+  // 교환 버튼을 여러 번 눌러도 요청은 한 번만 보냅니다(처리 중에는 버튼도 잠김).
+  const exchanging = useRef(false)
+  const [exchangeBusy, setExchangeBusy] = useState(false)
   const exchange = async (menuId: string) => {
+    if (exchanging.current) return
+    exchanging.current = true
+    setExchangeBusy(true)
+    try {
+      await exchangeOnce(menuId)
+    } finally {
+      exchanging.current = false
+      setExchangeBusy(false)
+    }
+  }
+  const exchangeOnce = async (menuId: string) => {
     if (exchangedAll) return report(5, '교환권은 한 사람당 한 번만 받을 수 있어요.', false)
     const menu = safe(() => findEnabledMenu(menus, menuId), undefined)
     if (!menu) return report(1, SHOP_TEXT.soldOut, false)
@@ -295,6 +309,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
     const result = safe(() => issueVoucher(mine.vouchers, studentId, menu, balance), { ok: false, message: '오류가 났어요. 코드를 확인해 보세요.', vouchers: mine.vouchers })
     const created = result.ok ? result.vouchers.find((voucher) => !mine.vouchers.some((old) => old.id === voucher.id)) : undefined
     if (created) {
+      report(5, '교환권을 만드는 중이에요… 잠깐만 기다려 주세요.', false)
       // 저장은 트랜잭션 한 번: 교환 잠금(학번당 1번) 확인, 구성품 재고 차감, 교환권 만들기를 함께 합니다.
       const saved = await exchangeVoucher(studentId, menuList.find((item) => item.id === menu.id) ?? { ...menu, components: {} })
       if (!saved.ok) {
@@ -413,7 +428,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
                   <span className="shelf-name">{menu.name}</span>
                   <span className="price-tag" aria-label={`가격 ${menu.cost}코인`}>{menu.cost}<small>코인</small></span>
                   {!menu.enabled && <span className="soldout-stamp" aria-hidden="true">품절</span>}
-                  {!menu.enabled ? <button disabled>품절</button> : exchangedAll ? <button disabled>교환 완료</button> : <button onClick={() => void exchange(menu.id)}>교환하기</button>}
+                  {!menu.enabled ? <button disabled>품절</button> : exchangedAll ? <button disabled>교환 완료</button> : <button onClick={() => void exchange(menu.id)} disabled={exchangeBusy}>{exchangeBusy ? '교환 중…' : '교환하기'}</button>}
                 </li>
               ))}
               {menus.length === 0 && <li className="shelf-empty">아직 진열된 간식이 없어요.</li>}

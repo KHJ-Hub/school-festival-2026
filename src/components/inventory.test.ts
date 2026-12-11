@@ -75,6 +75,15 @@ describe('교환하면 구성품 재고가 함께 줄어든다', () => {
   })
 })
 
+describe('서버가 교환을 막았을 때 안내', () => {
+  it('메뉴 구성이 서버 메뉴와 다르면 막히고, 잠금이 없으니 "failed"(다시 눌러 주세요)로 안내한다', async () => {
+    const tampered = { ...menu('big'), components: { 'big-popcorn': 2 } }
+    expect(await exchangeVoucher('10101', tampered)).toEqual({ ok: false, reason: 'failed' })
+    expect(vouchersOf('10101')).toHaveLength(0)
+    expect(qty('big-popcorn')).toBe(5)
+  })
+})
+
 describe('운영진 교환 취소', () => {
   it('취소하면 재고와 코인이 돌아오고, 다시 교환할 수 있다', async () => {
     const first = await exchangeVoucher('10101', menu('full-set'))
