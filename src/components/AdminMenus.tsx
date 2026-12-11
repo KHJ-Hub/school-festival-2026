@@ -75,8 +75,12 @@ export function AdminInventory() {
   }
 
   const seed = () => {
-    if (!window.confirm('축제 기본 구성으로 채울까요?\n\n품목 6개(작은 팝콘, 큰 팝콘, 맛보기 팝콘, 음료, 독도 메모지, 독도 지우개)를 수량 0으로 만들고,\n메뉴 목록을 맛보기·작은 팝콘·큰 팝콘·작은 세트·큰 세트·풀세트로 바꿔요.\n지금 있는 메뉴 목록은 이 구성으로 바뀌어요.')) return
-    void run(seedFestivalStock, '축제 기본 구성을 넣었어요. 품목마다 실제 수량을 넣어 주세요.')
+    const hasStock = items.length > 0
+    const message = hasStock
+      ? '축제 기본 구성으로 되돌릴까요?\n\n⚠ 지금 있는 모든 품목의 수량이 0으로 돌아가요. (다시 실제 수량을 넣어야 해요)\n품목 6개(작은 팝콘, 큰 팝콘, 맛보기 팝콘, 음료, 독도 메모지, 독도 지우개)와\n메뉴 6개(맛보기·작은 팝콘·큰 팝콘·작은 세트·큰 세트·풀세트)로 바뀌어요.\n직접 추가한 메뉴는 메뉴 목록에서 사라져요(품목은 남아요). 이미 받은 교환권은 그대로예요.'
+      : '축제 기본 구성으로 채울까요?\n\n품목 6개(작은 팝콘, 큰 팝콘, 맛보기 팝콘, 음료, 독도 메모지, 독도 지우개)를 수량 0으로 만들고,\n메뉴 목록을 맛보기·작은 팝콘·큰 팝콘·작은 세트·큰 세트·풀세트로 바꿔요.\n지금 있는 메뉴 목록은 이 구성으로 바뀌어요.'
+    if (!window.confirm(message)) return
+    void run(seedFestivalStock, hasStock ? '축제 기본 구성으로 되돌렸어요. 품목마다 실제 수량을 다시 넣어 주세요.' : '축제 기본 구성을 넣었어요. 품목마다 실제 수량을 넣어 주세요.')
   }
 
   return (
@@ -113,6 +117,13 @@ export function AdminInventory() {
         ))}
         {ready && items.length === 0 && <li><span>품목이 없어요.</span></li>}
       </ul>
+
+      {ready && items.length > 0 && (
+        <div className="reset-all">
+          <p className="allow-help">재고를 처음 상태(품목 6개·수량 0, 메뉴 6개)로 되돌리고 싶을 때 눌러요. 누르면 확인 창이 한 번 떠요.</p>
+          <button className="ghost" onClick={seed}>축제 기본 구성으로 되돌리기</button>
+        </div>
+      )}
 
       <h3>품목 추가</h3>
       <div className="live-row">
