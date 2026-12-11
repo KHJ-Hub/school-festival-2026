@@ -288,3 +288,10 @@ html body { background: var(--cream); color: var(--navy); }
 .snack-art { display: block; width: 1.4em; height: 1.4em; }
 .shelf-emoji { display: grid; place-items: center; height: 76px; }
 .snack-emoji-faded { filter: sepia(.55) saturate(.85) contrast(1.05); }
+
+/* ── 휴대폰 줄바꿈 다듬기 ───────────────────────────────── */
+/* 글씨가 한 글자씩 쪼개지지 않게: 버튼 글씨는 한 줄, 자리가 모자라면 버튼 줄이 아래로 내려감 */
+.app-shell .admin-roster .live-list .live-buttons { flex-wrap: wrap; }
+.app-shell .admin-roster .live-list button { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+/* 맨 위 동아리 안내 줄: 마지막 줄에 한 글자만 남지 않게 */
+.app-shell .hero-clubs { text-wrap: balance; }
