@@ -309,21 +309,16 @@ html body { background: var(--cream); color: var(--navy); }
 /* 카드 제목이 글자 중간에서 끊기지 않게(띄어쓰기에서만 줄바꿈) */
 .app-shell .live-head h2, .app-shell .live-head p { word-break: keep-all; }
 
-/* ── 컴퓨터(넓은 화면): 간판을 맨 위 줄 탭 옆으로 올립니다. 폰은 위의 큰 간판 그대로 ── */
-.top-sign { display: none; }
+/* ── 컴퓨터(넓은 화면): 같은 간판을 그대로(크기·문구 그대로) 맨 위 줄 탭 옆에 답니다. 폰은 아래 간판 그대로 ── */
+.app-shell .topbar .hero-top { display: none; }
 @media (min-width: 900px) {
-  .app-shell .topbar { justify-content: space-between; padding: 12px max(4vw, 24px); }
+  .app-shell .topbar { justify-content: space-between; align-items: center; padding: 18px max(4vw, 24px) 26px; gap: 24px; }
+  .app-shell .topbar .hero-top { display: block; padding: 0; flex: 0 1 auto; max-width: 760px; }
   .app-shell .header-actions { width: auto; max-width: none; }
   .app-shell .mode-switcher { width: auto; }
   .app-shell .mode-switcher button { flex: none; padding: 10px 22px; }
-  .app-shell .top-sign { display: grid; gap: 2px; justify-items: center; padding: 8px 22px 10px; background: linear-gradient(180deg, #2a6644, #1a4530); color: var(--cream); border: 3px solid var(--cream); border-radius: 4px; box-shadow: 3px 3px 0 #0f2418; }
-  .top-sign-clubs { font: 700 12px/1.4 'Gowun Dodum', sans-serif; color: #d6e8d2; white-space: nowrap; }
-  .top-sign-clubs span { color: var(--tv-red); }
-  .top-sign-row { display: flex; align-items: center; gap: 12px; }
-  .top-sign-row strong { font: 34px/1.1 var(--sign); letter-spacing: .14em; text-shadow: 2px 2px 0 #0f2418; }
-  .top-sign-row em { padding: 3px 10px; border: 2px solid var(--cream); border-radius: 3px; background: var(--red); font: 20px/1 var(--hand); transform: rotate(-3deg); }
-  /* 아래 큰 간판은 폰에서만 */
-  .app-shell .shop-sign { display: none; }
-  .app-shell .hero:not(.compact) { display: none; }
-  .app-shell .hero.compact { display: flex; justify-content: flex-end; padding: 14px 0 0; }
+  /* 본문 쪽 간판은 폰에서만 */
+  .app-shell main .hero .shop-sign { display: none; }
+  .app-shell main .hero:not(.compact) { display: none; }
+  .app-shell main .hero.compact { display: flex; justify-content: flex-end; padding: 14px 0 0; }
 }
