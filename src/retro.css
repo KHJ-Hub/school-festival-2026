@@ -156,7 +156,8 @@ html body { background: var(--cream); color: var(--navy); }
 .app-shell .scan-student { background: var(--navy-tint); color: var(--navy); border: 2px solid var(--navy); border-radius: 6px; }
 .app-shell .scan-student.warn { background: var(--red-tint); color: var(--red-dark); border-color: var(--red); }
 .app-shell .live-fold, .app-shell .class-group { background: var(--paper); border-color: var(--cream-deep); }
-.app-shell .admin-roster .live-list button { color: var(--navy); border-color: var(--navy-soft); }
+.app-shell .admin-roster .live-list button { background: var(--paper); color: var(--navy); border-color: var(--navy-soft); }
+.app-shell .admin-roster .live-list button:disabled { background: var(--cream-deep); color: #8a8a7a; border-color: var(--cream-deep); }
 .app-shell .admin-roster .live-list button.ghost { color: var(--red-dark); background: var(--red-tint); border-color: var(--red-tint); }
 
 /* ── 랭킹 TV: 오락실 HIGH SCORE 화면 ────────────────────── */
