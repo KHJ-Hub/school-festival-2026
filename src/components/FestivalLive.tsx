@@ -41,7 +41,7 @@ import './FestivalLive.css'
 import { useFold } from './adminFold'
 import { redeemAtBooth } from './voucherUse'
 import { grantsForRanking } from './jobGrant'
-import { withStock } from './stockRules'
+import { withStock, componentsText } from './stockRules'
 
 /**
  * 교사 관리 파일: 학생들이 만든 함수(src/tasks/)를 실제 화면 흐름에 연결합니다.
@@ -248,7 +248,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
   }, [requestApproved])
   const [message, setMessage] = useState('')
   const [scanCode, setScanCode] = useState('')
-  const [scanned, setScanned] = useState<{ studentId: string; voucherId: string; held: boolean } | null>(null)
+  const [scanned, setScanned] = useState<{ studentId: string; voucherId: string; held: boolean; outcome?: { ok: boolean; message: string } } | null>(null)
   const [lastNotBuilt, setLastNotBuilt] = useState<Record<number, boolean>>({})
 
   const balance = safe(() => calculateCoinBalance(studentId, mine.grants, mine.vouchers), 0)
@@ -363,6 +363,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
   const redeemVoucher = async (voucherId: string) => {
     setScanned((current) => (current ? { ...current, held: false } : current))
     const result = redeemAtBooth(all.vouchers, voucherId)
+    setScanned((current) => (current ? { ...current, outcome: { ok: result.ok, message: result.message } } : current))
     if (result.ok) {
       try {
         await saveVoucherUse(all.vouchers, result.vouchers)
@@ -478,7 +479,17 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
             <p className="live-empty">바코드 스캐너는 읽은 값을 이 칸에 입력하고 Enter를 눌러 줘요.</p>
             {scanned && (() => {
               const info = studentSummary(scanned.studentId)
+              const scannedVoucher = all.vouchers.find((voucher) => voucher.id === scanned.voucherId)
+              const parts = scannedVoucher ? scannedVoucher.components ?? menuList.find((menu) => menu.id === scannedVoucher.menuId)?.components ?? {} : {}
               return (
+                <>
+                  {scannedVoucher && (
+                    <div className={`scan-menu ${scanned.outcome && !scanned.outcome.ok ? 'bad' : scanned.held ? 'hold' : 'ok'}`}>
+                      <span className="scan-menu-status">{scanned.held ? '아직 사용 처리 안 함' : scanned.outcome ? (scanned.outcome.ok ? '✔ 사용 처리했어요' : `✖ ${scanned.outcome.message}`) : '확인 중…'}</span>
+                      <strong className="scan-menu-name">{voucherMenuName(scannedVoucher, menus)}</strong>
+                      <span className="scan-menu-parts">{Object.keys(parts).length > 0 ? componentsText(parts, stockItems).split(' + ').map((part) => <span key={part}>{part}</span>) : '구성품 정보 없음'}</span>
+                    </div>
+                  )}
                 <div className={`scan-student ${info.problem ? 'warn' : ''}`}>
                   <strong>{adminLabel(scanned.studentId, all.accounts)}</strong>
                   <span>모은 코인 {info.earned} · 쓴 코인 {info.spent} · 받은 교환권 {info.count}장</span>
@@ -490,6 +501,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
                     </span>
                   )}
                 </div>
+                </>
               )
             })()}
             {/* 사용 처리는 바코드 스캔이나 코드 입력으로만 합니다(목록에서 눌러서 쓰는 버튼 없음). */}
