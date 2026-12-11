@@ -249,6 +249,12 @@ export async function exchangeVoucher(studentId: string, menu: StoreMenu): Promi
     return { ok: true, code }
   } catch (error) {
     if (error instanceof StopExchange && (error.reason === 'already' || error.reason === 'soldout')) return { ok: false, reason: error.reason, item: error.item }
+    // 거의 동시에 두 번 눌러서 서버가 뒤의 요청을 막은 경우: 이미 교환 잠금이 있으면 "이미 교환함"으로 안내합니다.
+    try {
+      if ((await getDoc(lockRef)).exists()) return { ok: false, reason: 'already' }
+    } catch {
+      // 잠금 확인도 못 하면 아래 '다시 눌러 주세요' 안내를 씁니다.
+    }
     return { ok: false, reason: 'failed' }
   }
 }
