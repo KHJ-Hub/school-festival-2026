@@ -123,7 +123,7 @@ function App() {
           <div className="shop-sign">
             <p className="eyebrow hero-clubs">리틀엔지니어랩 <span>×</span> 보드게임동아리 <span>×</span> 국제이해문화탐구반</p>
             <h1><span className="sign-name">배정상회</span>{!lab && mode === 'admin' && <em className="sign-owner">사장님 전용</em>}</h1>
-            <p className="sign-slogan">게임 한 판, 팝콘 한 봉!</p>
+            {(lab || mode !== 'admin') && <p className="sign-slogan">게임 한 판, 팝콘 한 봉!</p>}
           </div>
           {!lab && mode === 'admin' && isAdmin && (
             <div className="hero-side">
