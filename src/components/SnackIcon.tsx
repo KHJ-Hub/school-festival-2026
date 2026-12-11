@@ -4,11 +4,15 @@
  * 표에 없는 메뉴는 예전처럼 이모지를 바랜 색으로 보여 줍니다.
  * 그림은 모두 이 파일에서 직접 그린 도형이라 저작권 걱정이 없습니다.
  */
-type Kind = 'cup' | 'bag' | 'bottle' | 'set'
+type Kind = 'taste' | 'cup' | 'bag' | 'bottle' | 'smallset' | 'bigset' | 'fullset' | 'set'
 
 /** 메뉴 이름 → 그림 종류. 위에서부터 먼저 맞는 줄을 씁니다. */
 const SNACK_ART: Array<[RegExp, Kind]> = [
+  [/풀\s*세트/, 'fullset'],
+  [/큰\s*세트/, 'bigset'],
+  [/작은\s*세트/, 'smallset'],
   [/세트|꾸러미|선물|시크릿/, 'set'],
+  [/맛보기/, 'taste'],
   [/음료|주스|에이드|콜라|사이다|탄산|우유|물$/, 'bottle'],
   [/작은|소형|맛보기|컵/, 'cup'],
   [/큰|대형|봉지|봉투|팝콘/, 'bag'],
@@ -78,6 +82,72 @@ function SetArt() {
   )
 }
 
+function Eraser() {
+  // 독도 지우개: 왼쪽은 하얀 지우개, 오른쪽은 파란 띠지에 "독도"
+  return (
+    <g>
+      <rect x="6" y="26" width="52" height="24" rx="3" fill={CREAM} stroke={INK} strokeWidth="2.2" />
+      <rect x="26" y="26" width="32" height="24" rx="3" fill="#4a7fb5" stroke={INK} strokeWidth="2.2" />
+      <text x="42" y="42.5" textAnchor="middle" fontSize="11" fill={CREAM} fontFamily="'Black Han Sans', sans-serif">독도</text>
+    </g>
+  )
+}
+
+function Memo() {
+  // 독도 메모지: 노란 메모장, 위쪽에 빨간 제본 띠
+  return (
+    <g>
+      <rect x="12" y="10" width="40" height="46" rx="2" fill="#f6e27a" stroke={INK} strokeWidth="2.2" />
+      <rect x="12" y="10" width="40" height="8" fill={RED} stroke={INK} strokeWidth="2.2" />
+      <path d="M19 28 H45 M19 35 H45 M19 42 H38" stroke={INK} strokeWidth="1.6" />
+      <text x="40" y="52" textAnchor="middle" fontSize="7" fill={RED} fontFamily="'Black Han Sans', sans-serif">독도</text>
+    </g>
+  )
+}
+
+function Taste() {
+  // 맛보기: 작은 컵에 "맛보기" 빨간 띠
+  return (
+    <>
+      <g transform="translate(9 18) scale(.72)"><Cup /></g>
+      <g transform="rotate(-10 32 12)">
+        <rect x="10" y="5" width="44" height="14" fill={RED} stroke={INK} strokeWidth="1.8" />
+        <text x="32" y="15.5" textAnchor="middle" fontSize="9" fill={CREAM} fontFamily="'Black Han Sans', sans-serif">맛보기</text>
+      </g>
+    </>
+  )
+}
+
+function SmallSet() {
+  return (
+    <>
+      <g transform="translate(-5 6) scale(.82)"><Cup /></g>
+      <g transform="translate(22 10) scale(.8)"><Bottle /></g>
+    </>
+  )
+}
+
+function BigSet() {
+  return (
+    <>
+      <g transform="translate(-6 0) scale(.72)"><Bag /></g>
+      <g transform="translate(27 0) scale(.66)"><Bottle /></g>
+      <g transform="translate(15 33) scale(.52)"><Eraser /></g>
+    </>
+  )
+}
+
+function FullSet() {
+  return (
+    <>
+      <g transform="translate(-5 -2) scale(.56)"><Bag /></g>
+      <g transform="translate(30 -2) scale(.56)"><Bottle /></g>
+      <g transform="translate(-1 31) scale(.52)"><Eraser /></g>
+      <g transform="translate(31 28) scale(.52)"><Memo /></g>
+    </>
+  )
+}
+
 export function snackArtKind(menuName: string): Kind | null {
   return SNACK_ART.find(([pattern]) => pattern.test(menuName))?.[1] ?? null
 }
@@ -88,7 +158,11 @@ export function SnackIcon({ menuName, fallback }: { menuName: string; fallback: 
   if (!kind) return <span className="snack-emoji-faded">{fallback}</span>
   return (
     <svg className="snack-art" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true" focusable="false">
+      {kind === 'taste' && <Taste />}
       {kind === 'cup' && <Cup />}
+      {kind === 'smallset' && <SmallSet />}
+      {kind === 'bigset' && <BigSet />}
+      {kind === 'fullset' && <FullSet />}
       {kind === 'bag' && <Bag />}
       {kind === 'bottle' && <Bottle />}
       {kind === 'set' && <SetArt />}
