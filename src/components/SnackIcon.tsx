@@ -127,15 +127,23 @@ function SmallSet() {
   )
 }
 
-/** 선물 상자: 빨간 상자 앞면 + 크림색 리본 + 매듭. 물건들은 이 뒤에서 위로 솟아 보입니다. */
-function GiftBox() {
+const WICKER = '#c98d45'
+const WICKER_DARK = '#8a5a2b'
+
+/** 과일 바구니처럼 엮은 바구니. 손잡이는 물건 뒤에, 몸통은 물건 앞에 그려서 물건들이 담겨 보이게 합니다. */
+function BasketBack() {
+  return <path d="M9 40 C9 4 55 4 55 40" fill="none" stroke={WICKER_DARK} strokeWidth="3.4" strokeLinecap="round" />
+}
+
+function BasketFront() {
   return (
     <g>
-      <path d="M5 40 H59 L56 61 H8 Z" fill={RED} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-      <rect x="3" y="36" width="58" height="8" rx="1.5" fill="#d9473f" stroke={INK} strokeWidth="2.2" />
-      <path d="M28 36 H36 V61 H28 Z" fill={CREAM} stroke={INK} strokeWidth="1.8" />
-      <path d="M32 36 C26 26 17 29 21 35 C23 38 29 37 32 36 Z M32 36 C38 26 47 29 43 35 C41 38 35 37 32 36 Z" fill={CREAM} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-      <circle cx="32" cy="36" r="3.2" fill={CORN} stroke={INK} strokeWidth="1.6" />
+      <path d="M4 38 H60 L55 61 H9 Z" fill={WICKER} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M6 45 H58 M7.5 52 H56.5 M8.5 58 H55.5" stroke={WICKER_DARK} strokeWidth="1.6" />
+      <path d="M14 38 L17 61 M24 38 L25 61 M34 38 L34 61 M44 38 L43 61 M54 38 L51 61" stroke={WICKER_DARK} strokeWidth="1.4" strokeDasharray="3 3" />
+      <rect x="2" y="34" width="60" height="7" rx="3.5" fill="#b9843f" stroke={INK} strokeWidth="2.2" />
+      <path d="M32 34 C26 26 18 29 21 33 C23 36 29 35 32 34 Z M32 34 C38 26 46 29 43 33 C41 36 35 35 32 34 Z" fill={RED} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="32" cy="34" r="2.8" fill={RED} stroke={INK} strokeWidth="1.6" />
     </g>
   )
 }
@@ -143,10 +151,11 @@ function GiftBox() {
 function BigSet() {
   return (
     <>
+      <BasketBack />
       <g transform="translate(-4 0) scale(.6)"><Bag /></g>
       <g transform="translate(30 4) scale(.6)"><Bottle /></g>
       <g transform="translate(16 14) rotate(-14 32 20) scale(.45)"><Eraser /></g>
-      <GiftBox />
+      <BasketFront />
     </>
   )
 }
@@ -154,12 +163,12 @@ function BigSet() {
 function FullSet() {
   return (
     <>
+      <BasketBack />
       <g transform="translate(-5 2) scale(.56)"><Bag /></g>
       <g transform="translate(34 2) scale(.56)"><Bottle /></g>
       <g transform="translate(13 0) scale(.5)"><Memo /></g>
       <g transform="translate(24 16) rotate(14 32 20) scale(.4)"><Eraser /></g>
-      <GiftBox />
-      <text x="32" y="57" textAnchor="middle" fontSize="0" />
+      <BasketFront />
     </>
   )
 }
