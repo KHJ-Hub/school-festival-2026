@@ -313,10 +313,10 @@ html body { background: var(--cream); color: var(--navy); }
 .app-shell .topbar .hero-top { display: none; }
 @media (min-width: 900px) {
   .app-shell .topbar { justify-content: space-between; align-items: center; padding: 18px max(4vw, 24px) 26px; gap: 24px; }
-  .app-shell .topbar .hero-top { display: block; padding: 0; flex: 0 1 auto; max-width: 760px; }
-  .app-shell .header-actions { width: auto; max-width: none; }
-  .app-shell .mode-switcher { width: auto; }
-  .app-shell .mode-switcher button { flex: none; padding: 10px 22px; }
+  .app-shell .topbar .hero-top { display: block; padding: 0; flex: 1 1 auto; max-width: none; }
+  .app-shell .header-actions { width: 150px; flex: none; }
+  .app-shell .mode-switcher { width: 100%; flex-direction: column; gap: 6px; padding: 6px; }
+  .app-shell .mode-switcher button { flex: none; width: 100%; padding: 12px 10px; font-size: 16px; }
   /* 본문 쪽 간판은 폰에서만 */
   .app-shell main .hero .shop-sign { display: none; }
   .app-shell main .hero:not(.compact) { display: none; }
