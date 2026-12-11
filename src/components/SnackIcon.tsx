@@ -127,12 +127,26 @@ function SmallSet() {
   )
 }
 
+/** 선물 상자: 빨간 상자 앞면 + 크림색 리본 + 매듭. 물건들은 이 뒤에서 위로 솟아 보입니다. */
+function GiftBox() {
+  return (
+    <g>
+      <path d="M5 40 H59 L56 61 H8 Z" fill={RED} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <rect x="3" y="36" width="58" height="8" rx="1.5" fill="#d9473f" stroke={INK} strokeWidth="2.2" />
+      <path d="M28 36 H36 V61 H28 Z" fill={CREAM} stroke={INK} strokeWidth="1.8" />
+      <path d="M32 36 C26 26 17 29 21 35 C23 38 29 37 32 36 Z M32 36 C38 26 47 29 43 35 C41 38 35 37 32 36 Z" fill={CREAM} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+      <circle cx="32" cy="36" r="3.2" fill={CORN} stroke={INK} strokeWidth="1.6" />
+    </g>
+  )
+}
+
 function BigSet() {
   return (
     <>
-      <g transform="translate(-6 0) scale(.72)"><Bag /></g>
-      <g transform="translate(27 0) scale(.66)"><Bottle /></g>
-      <g transform="translate(15 33) scale(.52)"><Eraser /></g>
+      <g transform="translate(-4 0) scale(.6)"><Bag /></g>
+      <g transform="translate(30 4) scale(.6)"><Bottle /></g>
+      <g transform="translate(16 14) rotate(-14 32 20) scale(.45)"><Eraser /></g>
+      <GiftBox />
     </>
   )
 }
@@ -140,10 +154,12 @@ function BigSet() {
 function FullSet() {
   return (
     <>
-      <g transform="translate(-5 -2) scale(.56)"><Bag /></g>
-      <g transform="translate(30 -2) scale(.56)"><Bottle /></g>
-      <g transform="translate(-1 31) scale(.52)"><Eraser /></g>
-      <g transform="translate(31 28) scale(.52)"><Memo /></g>
+      <g transform="translate(-5 2) scale(.56)"><Bag /></g>
+      <g transform="translate(34 2) scale(.56)"><Bottle /></g>
+      <g transform="translate(13 0) scale(.5)"><Memo /></g>
+      <g transform="translate(24 16) rotate(14 32 20) scale(.4)"><Eraser /></g>
+      <GiftBox />
+      <text x="32" y="57" textAnchor="middle" fontSize="0" />
     </>
   )
 }
