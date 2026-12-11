@@ -288,7 +288,7 @@ export function AdminRoster({ roster, accounts, onAddRoster, onReset, onRemove, 
       {/* 리허설 뒤 축제 전에: 명단은 두고 모든 학생의 등록·코인·교환권을 지웁니다. */}
       <h3>전체 초기화</h3>
       <div className="reset-all">
-        <p className="allow-help">리허설이 끝나면 눌러 주세요. 명단(학번·이름)과 간식 메뉴는 남기고, 모든 학생의 계정·랭킹 닉네임·코인·교환권을 지워요. 한 학생만 할 때는 위 목록의 [초기화]를 쓰세요.</p>
+        <p className="allow-help">리허설이 끝나면 눌러 주세요. 명단(학번·이름)과 간식 메뉴는 남기고, 모든 학생의 계정·랭킹 닉네임·코인·교환권을 지워요. ⚠ 재고 수량은 그대로라서, 리허설로 줄었다면 위 [재고 품목]에서 실제 수량으로 다시 맞춰 주세요. 한 학생만 할 때는 위 목록의 [초기화]를 쓰세요.</p>
         <button className="ghost" disabled={busy} onClick={() => void resetEveryone()}>전체 초기화</button>
       </div>
 
