@@ -112,12 +112,6 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={() => { setLab(false); setMode('student') }} aria-label="배정상회 첫 화면으로 이동">
-          <span className="brand-mark" aria-hidden="true">상</span>
-          <span>
-            <strong>배정상회</strong>
-          </span>
-        </button>
         <div className="header-actions">
           <ModeSwitcher mode={lab ? ('' as AppMode) : mode} onChange={(next) => { setLab(false); setMode(next) }} />
         </div>
@@ -127,7 +121,7 @@ function App() {
         {/* 운영진 화면은 일하는 화면이라 제목을 작게 줄이고, 오른쪽에 잠그기 버튼을 둡니다. */}
         <section className={`hero ${!lab && mode === 'admin' ? 'compact' : ''}`}>
           <div className="shop-sign">
-            <p className="eyebrow hero-clubs">리틀 엔지니어 랩 <span>×</span> 보드게임 동아리 <span>×</span> 국제 이해 문화 탐구반</p>
+            <p className="eyebrow hero-clubs">리틀엔지니어랩 <span>×</span> 보드게임동아리 <span>×</span> 국제이해문화탐구반</p>
             <h1><span className="sign-name">배정상회</span>{!lab && mode === 'admin' && <em className="sign-owner">사장님 전용</em>}</h1>
             <p className="sign-slogan">게임 한 판, 팝콘 한 봉!</p>
           </div>

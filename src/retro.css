@@ -294,4 +294,17 @@ html body { background: var(--cream); color: var(--navy); }
 .app-shell .admin-roster .live-list .live-buttons { flex-wrap: wrap; }
 .app-shell .admin-roster .live-list button { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 /* 맨 위 동아리 안내 줄: 마지막 줄에 한 글자만 남지 않게 */
-.app-shell .hero-clubs { text-wrap: balance; }
+.app-shell .shop-sign .hero-clubs { white-space: nowrap; font-size: clamp(9px, 3.2vw, 14px); }
+.app-shell .hero.compact .shop-sign .hero-clubs { font-size: clamp(9px, 3.2vw, 13px); }
+/* 간판 쪽지(외상 사절)는 간판 안쪽, 슬로건 아래에 붙여서 간판 테두리와 겹치지 않게 */
+.shop-sign .sign-slogan::after { left: 50%; top: calc(100% + 10px); transform: translateX(-50%) rotate(-2deg); }
+.shop-sign { padding-bottom: 50px; }
+.app-shell .hero.compact .shop-sign { padding-bottom: 46px; }
+
+/* ── 맨 위 줄: 로고를 빼고 손님/사장님/랭킹 TV 탭을 가득 채워서 휴대폰에서 누르기 쉽게 ── */
+.app-shell .topbar { height: auto; min-height: 0; padding: 12px 14px; justify-content: center; }
+.app-shell .header-actions { width: 100%; max-width: 520px; }
+.app-shell .mode-switcher { width: 100%; }
+.app-shell .mode-switcher button { flex: 1; padding: 11px 8px; font-size: 15px; }
+/* 카드 제목이 글자 중간에서 끊기지 않게(띄어쓰기에서만 줄바꿈) */
+.app-shell .live-head h2, .app-shell .live-head p { word-break: keep-all; }
