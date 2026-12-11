@@ -372,7 +372,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
     <div className="live">
       {message && <div className={`live-message ${Object.values(lastNotBuilt).some(Boolean) ? 'todo' : ''}`} role="status">{message}</div>}
 
-      {mode === 'student' && !studentId && (
+      {mode === 'student' && !studentId && !isAdmin && (
         <div className="live-message" role="status">위에서 학번·이름으로 단골 등록을 하면 코인을 적립할 수 있어요.</div>
       )}
 
@@ -528,7 +528,6 @@ export function RankingBoard() {
     <section className="board">
       <div className="board-head">
         <div>
-          <p className="board-arcade" aria-hidden="true">★ HIGH SCORE ★</p>
           <h2>코인 랭킹 TOP 10</h2>
           <p>지금까지 모은 코인 순위예요. 1위는 시크릿 박스에 도전!</p>
         </div>
