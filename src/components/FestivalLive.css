@@ -406,3 +406,13 @@ main > .live-id:not(.admin-lock) { margin-bottom: 18px; }
 @media (max-width: 500px) { .component-picker .field { flex: 1 1 calc(50% - 10px); } }
 .component-picker .field, .menu-edit .field { margin: 0; }
 .component-picker input, .menu-edit input { padding: 10px 12px; border: 1px solid #d9cdc1; border-radius: 10px; background: white; font-size: 16px; }
+
+/* 스캔 결과: 교환해 주는 운영진이 한눈에 볼 수 있게 메뉴 이름과 구성품을 크게 보여 줍니다. */
+.scan-menu { margin: 10px 0; padding: 14px 16px; display: grid; gap: 4px; border-radius: 14px; border: 3px solid #1f5f40; background: #e4f5ec; color: #1f5f40; text-align: center; }
+.scan-menu.hold { border-color: #b8860b; background: #fff3cd; color: #7a5a00; }
+.scan-menu.bad { border-color: #a33b2e; background: #fde4e1; color: #a33b2e; }
+.scan-menu-status { font-size: 14px; font-weight: 800; }
+.scan-menu-name { font-size: 28px; line-height: 1.2; word-break: keep-all; }
+.scan-menu-parts { font-size: 16px; font-weight: 700; word-break: keep-all; }
+.scan-menu-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+.scan-menu-parts > span { padding: 2px 10px; border-radius: 999px; background: #ffffffaa; white-space: nowrap; }
