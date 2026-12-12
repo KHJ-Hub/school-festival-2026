@@ -40,7 +40,7 @@ export function AdminRoster({ roster, accounts, onAddRoster, onReset, onRemove, 
 
   // 지우기·초기화는 되돌릴 수 없어서, 확인 창에 무엇이 지워지는지 적고 운영진이 눌러야만 합니다.
   const resetOne = async (entry: RosterEntry) => {
-    if (!window.confirm(`${entry.studentId} ${entry.name} 학생을 초기화할까요? 되돌릴 수 없어요.\n\n계정·랭킹 닉네임·코인 신청·지급·교환권이 지워져요.\n명단(학번·이름)은 남아서 처음부터 다시 등록할 수 있어요.`)) return
+    if (!window.confirm(`${entry.studentId} ${entry.name} 학생을 초기화할까요? 되돌릴 수 없어요.\n\n계정·순위 닉네임·코인 신청·지급·교환권이 지워져요.\n명단(학번·이름)은 남아서 처음부터 다시 등록할 수 있어요.`)) return
     setBusy(true)
     try {
       const count = await onReset(entry.studentId)
@@ -53,7 +53,7 @@ export function AdminRoster({ roster, accounts, onAddRoster, onReset, onRemove, 
   }
 
   const removeOne = async (entry: RosterEntry) => {
-    if (!window.confirm(`${entry.studentId} ${entry.name} 학생을 명단에서 지울까요? 되돌릴 수 없어요.\n\n명단(학번·이름)·계정·랭킹 닉네임·코인 신청·지급·교환권이 모두 지워져요.\n잘못 들어간 학번일 때 쓰세요.`)) return
+    if (!window.confirm(`${entry.studentId} ${entry.name} 학생을 명단에서 지울까요? 되돌릴 수 없어요.\n\n명단(학번·이름)·계정·순위 닉네임·코인 신청·지급·교환권이 모두 지워져요.\n잘못 들어간 학번일 때 쓰세요.`)) return
     setBusy(true)
     try {
       await onRemove(entry.studentId)
@@ -66,7 +66,7 @@ export function AdminRoster({ roster, accounts, onAddRoster, onReset, onRemove, 
   }
 
   const resetEveryone = async () => {
-    const typed = window.prompt(`모든 학생(등록 ${accounts.length}명)을 초기화해요. 되돌릴 수 없어요.\n\n지워지는 것: 모든 계정·랭킹 닉네임·코인 신청·지급·교환권, 랭킹 화면\n남는 것: 명단(학번·이름), 간식 메뉴\n\n정말 하려면 아래 칸에 "초기화"라고 써 주세요.`)
+    const typed = window.prompt(`모든 학생(등록 ${accounts.length}명)을 초기화해요. 되돌릴 수 없어요.\n\n지워지는 것: 모든 계정·순위 닉네임·코인 신청·지급·교환권, 순위 화면\n남는 것: 명단(학번·이름), 간식 메뉴\n\n정말 하려면 아래 칸에 "초기화"라고 써 주세요.`)
     if (typed === null) return
     if (typed.trim() !== '초기화') return setNote('"초기화"라고 정확히 써야 진행돼요. 아무것도 지우지 않았어요.')
     setBusy(true)
@@ -227,7 +227,7 @@ export function AdminRoster({ roster, accounts, onAddRoster, onReset, onRemove, 
       {/* 찾기 칸은 늘 보이게 두고(상품 줄 때 바로 찾게), 전체 목록은 길어서 접어 둡니다. */}
       <h3>학생 찾기</h3>
       <div className="live-row admin-search">
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="학번·이름·랭킹 닉네임" aria-label="학생 찾기" />
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="학번·이름·순위 닉네임" aria-label="학생 찾기" />
       </div>
       {keyword ? rows : (
         <details className="live-fold">
@@ -288,7 +288,7 @@ export function AdminRoster({ roster, accounts, onAddRoster, onReset, onRemove, 
       {/* 리허설 뒤 축제 전에: 명단은 두고 모든 학생의 등록·코인·교환권을 지웁니다. */}
       <h3>전체 초기화</h3>
       <div className="reset-all">
-        <p className="allow-help">리허설이 끝나면 눌러 주세요. 명단(학번·이름)과 간식 메뉴는 남기고, 모든 학생의 계정·랭킹 닉네임·코인·교환권을 지워요. ⚠ 재고 수량은 그대로라서, 리허설로 줄었다면 위 [재고 품목]에서 실제 수량으로 다시 맞춰 주세요. 한 학생만 할 때는 위 목록의 [초기화]를 쓰세요.</p>
+        <p className="allow-help">리허설이 끝나면 눌러 주세요. 명단(학번·이름)과 간식 메뉴는 남기고, 모든 학생의 계정·순위 닉네임·코인·교환권을 지워요. ⚠ 재고 수량은 그대로라서, 리허설로 줄었다면 위 [재고 품목]에서 실제 수량으로 다시 맞춰 주세요. 한 학생만 할 때는 위 목록의 [초기화]를 쓰세요.</p>
         <button className="ghost" disabled={busy} onClick={() => void resetEveryone()}>전체 초기화</button>
       </div>
 

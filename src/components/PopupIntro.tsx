@@ -2,11 +2,11 @@ import './PopupIntro.css'
 
 /** 교사 관리 파일: 연합 부스 기획서(친환경 스마트 팝업스토어)의 안내 내용을 화면에 보여 줍니다. */
 const STEPS = [
-  { no: 1, title: '입장 & 코인 파밍', desc: '글로벌 OX 퀴즈를 통과하면 기본 코인을 받아요.', tone: 'green' },
-  { no: 2, title: '5분 보드게임 배틀', desc: '게임으로 코인을 걸고 겨뤄요.', tone: 'orange' },
-  { no: 3, title: '모바일 교환권 발급', desc: '모은 코인을 정산해 원하는 교환권으로 바꿔요.', tone: 'blue' },
-  { no: 4, title: '친환경 팝콘 라운지', desc: '교환권으로 갓 튀긴 Non-GMO 팝콘을 받아요.', tone: 'green' },
-  { no: 5, title: '실시간 랭킹 & 시크릿', desc: '랭킹에 이름이 오르고, 1위는 시크릿 박스 도전!', tone: 'purple' },
+  { no: '첫째', title: '줄서기 등록 또는 바로 입장', desc: '손님이 많으면 대기 등록, 입장하면 기본 코인을 하나 받아요.', tone: 'green' },
+  { no: '둘째', title: '○×퀴즈 맞히고 코인 받기', desc: '퀴즈를 맞히면 코인을 하나 더 받아요.', tone: 'orange' },
+  { no: '셋째', title: '보드게임으로 코인 따기', desc: '코인을 서로 걸고 보드게임으로 겨뤄서 따요.', tone: 'blue' },
+  { no: '넷째', title: '핸드폰 교환권 받기', desc: '모은 코인을 핸드폰으로 교환권과 바꿔요.', tone: 'green' },
+  { no: '다섯째', title: '상품으로 바꾸기', desc: '교환권을 가져오면 상품으로 바꿔 드려요.', tone: 'purple' },
 ]
 
 export function VisitorSteps() {
@@ -17,7 +17,7 @@ export function VisitorSteps() {
         <ol className="popup-steps">
           {STEPS.map((step) => (
             <li key={step.no} className={step.tone}>
-              <b>STEP {String(step.no).padStart(2, '0')}</b>
+              <b>{step.no}</b>
               <strong>{step.title}</strong>
               <span>{step.desc}</span>
             </li>

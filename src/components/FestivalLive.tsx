@@ -173,7 +173,7 @@ export function StudentIdBox({ me, busy, onEnter, onReroll, onLeave, prefill }: 
     const problem = await onReroll()
     setWorking(false)
     setError(problem ?? '')
-    if (!problem) setDone('랭킹 이름을 새로 뽑았어요.')
+    if (!problem) setDone('순위 이름을 새로 뽑았어요.')
   }
 
   if (me) {
@@ -182,7 +182,7 @@ export function StudentIdBox({ me, busy, onEnter, onReroll, onLeave, prefill }: 
         <div className="live-registered">
           <span className="live-check" aria-hidden="true">✓</span>
           <div>
-            <small>랭킹에는 이 이름으로 나와요</small>
+            <small>순위에는 이 이름으로 나와요</small>
             <strong>{me.nickname}</strong>
             <small>{done || SHOP_TEXT.welcome}</small>
           </div>
@@ -218,7 +218,7 @@ export function StudentIdBox({ me, busy, onEnter, onReroll, onLeave, prefill }: 
       <div className="live-id-action">
         <button className="primary-button" onClick={() => void submit()} disabled={busy || working}>{busy ? '연결 중…' : working ? '확인 중…' : '단골 등록 / 다시 오기'} <span>→</span></button>
       </div>
-      <p className="live-empty">랭킹 이름은 자동으로 지어져요(예: 배고픈고래). 이미 단골이라면 같은 학번·이름으로 다시 들어와요.</p>
+      <p className="live-empty">순위 이름은 자동으로 지어져요(예: 배고픈고래). 이미 단골이라면 같은 학번·이름으로 다시 들어와요.</p>
       {error && <p className="live-error" role="alert">{error}</p>}
     </section>
   )
@@ -410,7 +410,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
             </ul>
           </Section>
 
-          <Section no={3} title="내 코인" desc={exchangedAll ? '교환을 마쳤어요. 모은 코인은 랭킹 점수로 남아요.' : '교환에 쓸 수 있는 코인과 지금까지 모은 코인이에요.'} built={BUILT[3]}>
+          <Section no={3} title="내 코인" desc={exchangedAll ? '교환을 마쳤어요. 모은 코인은 순위 점수로 남아요.' : '교환에 쓸 수 있는 코인과 지금까지 모은 코인이에요.'} built={BUILT[3]}>
             <div className="live-numbers coin-coupons">
               {/* 교환은 한 번뿐이라, 교환한 뒤에는 남은 코인 대신 "교환 완료"를 보여 줍니다. */}
               {exchangedAll
@@ -555,8 +555,8 @@ export function RankingBoard() {
     <section className="board">
       <div className="board-head">
         <div>
-          <h2>코인 랭킹 TOP 10</h2>
-          <p>지금까지 모은 코인 순위예요. 1위는 시크릿 박스에 도전!</p>
+          <h2>코인 순위 상위 열 명</h2>
+          <p>지금까지 모은 코인 순위예요. 1등은 시크릿 박스에 도전!</p>
         </div>
         <div className="board-tags">
           <span className="board-live"><i aria-hidden="true" /> 실시간</span>

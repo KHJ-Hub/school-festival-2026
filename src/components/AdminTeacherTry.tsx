@@ -54,7 +54,7 @@ export function AdminTeacherTry({ roster, accounts, onAddRoster, onRemove }: {
 
   /** 체험용 학번(99001~)만 명단·계정·코인·교환권까지 모두 지웁니다. 학생 기록은 건드리지 않습니다. */
   const removeAll = async () => {
-    if (!window.confirm(`체험용 학번 ${tries.length}개를 모두 지울까요? 되돌릴 수 없어요.\n\n체험 학번의 명단·계정·랭킹 닉네임·코인·교환권이 지워져요.\n학생 기록은 그대로예요.`)) return
+    if (!window.confirm(`체험용 학번 ${tries.length}개를 모두 지울까요? 되돌릴 수 없어요.\n\n체험 학번의 명단·계정·순위 닉네임·코인·교환권이 지워져요.\n학생 기록은 그대로예요.`)) return
     setBusy(true)
     setNote('지우는 중…')
     let done = 0
@@ -85,7 +85,7 @@ export function AdminTeacherTry({ roster, accounts, onAddRoster, onRemove }: {
       <div className="live-head">
         <div>
           <h2>선생님 체험</h2>
-          <p>선생님은 QR을 찍고 [등록]만 누르면 학생처럼 코인을 받고 간식까지 받아 볼 수 있어요. 랭킹에는 안 나와요.</p>
+          <p>선생님은 QR을 찍고 [등록]만 누르면 학생처럼 코인을 받고 간식까지 받아 볼 수 있어요. 순위에는 안 나와요.</p>
         </div>
         <FoldButton open={open} onToggle={setOpen} />
       </div>

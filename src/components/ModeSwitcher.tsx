@@ -10,7 +10,7 @@ export function ModeSwitcher({ mode, onChange }: ModeSwitcherProps) {
     <div className="mode-switcher" aria-label="화면 선택">
       <button className={mode === 'student' ? 'active' : ''} onClick={() => onChange('student')}>손님</button>
       <button className={mode === 'admin' ? 'active' : ''} onClick={() => onChange('admin')}>사장님</button>
-      <button className={mode === 'ranking' ? 'active' : ''} onClick={() => onChange('ranking')}>랭킹 TV</button>
+      <button className={mode === 'ranking' ? 'active' : ''} onClick={() => onChange('ranking')}>순위판</button>
     </div>
   )
 }

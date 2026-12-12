@@ -91,7 +91,7 @@ export function TaskPlayground() {
           { label: "markVoucherUsed('v-2') 이미 사용", result: show(() => { const r = markVoucherUsed(DEMO_VOUCHERS, 'v-2'); return { ok: r.ok, message: r.message } }) },
           { label: "markVoucherUsed('v-3') 취소됨", result: show(() => { const r = markVoucherUsed(DEMO_VOUCHERS, 'v-3'); return { ok: r.ok, message: r.message } }) },
         ]} />
-        <Task no={7} title="누적 코인 랭킹" rows={[
+        <Task no={7} title="누적 코인 순위" rows={[
           { label: "rankByTotalEarned(TOP 5)", result: show(() => rankByTotalEarned(DEMO_GRANTS, 5).map((r) => `${r.rank}위 ${r.studentId.slice(0, 3)}** ${r.total}`)) },
         ]} />
         <Task no={8} title="학생용 교환권 카드">

@@ -86,7 +86,7 @@ export function AdminGrant({ roster, accounts, grants }: { roster: RosterEntry[]
   const toggleRanking = async (includeJob: boolean) => {
     try {
       await saveRankingSettings(includeJob)
-      setMessage(includeJob ? '알바 코인도 랭킹에 넣어요.' : '알바 코인은 랭킹에서 빼요.')
+      setMessage(includeJob ? '알바 코인도 순위에 넣어요.' : '알바 코인은 순위에서 빼요.')
     } catch {
       setMessage('저장하지 못했어요. 인터넷 연결을 확인해 주세요.')
     }
@@ -130,7 +130,7 @@ export function AdminGrant({ roster, accounts, grants }: { roster: RosterEntry[]
 
       <label className="allow-check grant-switch">
         <input type="checkbox" checked={ranking.includeJob} disabled={!ranking.loaded} onChange={(event) => void toggleRanking(event.target.checked)} />
-        {' '}랭킹에 알바 코인도 넣기 <small>(꺼 두면 알바 코인은 랭킹 점수에서 빠져요. 간식 교환에는 그대로 써요)</small>
+        {' '}순위에 알바 코인도 넣기 <small>(꺼 두면 알바 코인은 순위 점수에서 빠져요. 간식 교환에는 그대로 써요)</small>
       </label>
 
       {recent.length > 0 && (
