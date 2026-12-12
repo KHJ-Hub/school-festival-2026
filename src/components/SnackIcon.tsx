@@ -58,13 +58,13 @@ function Bag() {
 }
 
 function Bottle() {
-  // 투명한 옛날 사이다 병: 흰 라벨에 "사이다" 글씨, 기포 몇 개.
+  // 투명한 옛날 음료수 병: 흰 라벨에 "음료수" 글씨, 기포 몇 개.
   return (
     <g>
       <rect x="26" y="4" width="12" height="5" rx="1.5" fill={RED} stroke={INK} strokeWidth="1.8" />
       <path d="M28 9 H36 V17 C36 22 43 23 43 30 V56 C43 59 41 60 39 60 H25 C23 60 21 59 21 56 V30 C21 23 28 22 28 17 Z" fill="#dff1ee" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
       <rect x="21" y="33" width="22" height="15" fill={CREAM} stroke={INK} strokeWidth="1.6" />
-      <text x="32" y="43.5" textAnchor="middle" fontSize="6.6" fill={RED} fontFamily="'Black Han Sans', sans-serif">사이다</text>
+      <text x="32" y="43.5" textAnchor="middle" fontSize="6.6" fill={RED} fontFamily="'Black Han Sans', sans-serif">음료수</text>
       <g fill="#ffffff" stroke="#8cc7bd" strokeWidth="1">
         <circle cx="27" cy="53" r="1.8" /><circle cx="35" cy="55" r="1.4" /><circle cx="31" cy="27" r="1.3" /><circle cx="37" cy="29" r="1.6" />
       </g>
