@@ -132,32 +132,32 @@ function Plus({ x }: { x: number }) {
   return <path d={`M${x - 4.5} 33 H${x + 4.5} M${x} 28.5 V37.5`} stroke={RED} strokeWidth="3.4" strokeLinecap="round" />
 }
 
-/** 큰 세트 = 팝콘 + 음료(기본) + 독도 지우개. 가로로 긴 그림(폭 112). */
+/** 큰 세트 = 팝콘 + 음료(기본) + 독도 지우개. 가로로 긴 그림(폭 120). */
 function BigSet() {
   return (
     <>
       <SetArt />
-      <Plus x={63} />
-      <g transform="translate(63.5 6) rotate(-6 24 17) scale(.76)"><Eraser /></g>
+      <Plus x={67} />
+      <g transform="translate(70.5 6) rotate(-6 24 17) scale(.76)"><Eraser /></g>
     </>
   )
 }
 
-/** 풀세트 = 팝콘 + 음료(기본) + 독도 지우개 + 독도 메모지. 가로로 긴 그림(폭 156). */
+/** 풀세트 = 팝콘 + 음료(기본) + 독도 지우개 + 독도 메모지. 가로로 긴 그림(폭 166). */
 function FullSet() {
   return (
     <>
       <SetArt />
-      <Plus x={63} />
-      <g transform="translate(63.5 6) rotate(-6 24 17) scale(.76)"><Eraser /></g>
-      <Plus x={113} />
-      <g transform="translate(110 8) scale(.72)"><Memo /></g>
+      <Plus x={67} />
+      <g transform="translate(70.5 6) rotate(-6 24 17) scale(.76)"><Eraser /></g>
+      <Plus x={124} />
+      <g transform="translate(124.5 8) scale(.72)"><Memo /></g>
     </>
   )
 }
 
 /** 가로로 긴 그림의 폭(세로는 항상 64). 나머지는 정사각형(64). */
-const ART_WIDTH: Partial<Record<Kind, number>> = { bigset: 112, fullset: 156 }
+const ART_WIDTH: Partial<Record<Kind, number>> = { bigset: 120, fullset: 166 }
 
 export function snackArtKind(menuName: string): Kind | null {
   return SNACK_ART.find(([pattern]) => pattern.test(menuName))?.[1] ?? null
