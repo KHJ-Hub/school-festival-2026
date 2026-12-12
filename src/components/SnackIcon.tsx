@@ -127,23 +127,21 @@ function SmallSet() {
   )
 }
 
-const WICKER = '#c98d45'
-const WICKER_DARK = '#8a5a2b'
+const BOX = '#c8322b'
+const BOX_DARK = '#9c241e'
 
-/** 과일 바구니처럼 엮은 바구니. 손잡이는 물건 뒤에, 몸통은 물건 앞에 그려서 물건들이 담겨 보이게 합니다. */
-function BasketBack() {
-  return <path d="M9 40 C9 4 55 4 55 40" fill="none" stroke={WICKER_DARK} strokeWidth="3.4" strokeLinecap="round" />
-}
-
-function BasketFront() {
+/** 선물 상자 앞면: 빨간 몸통에 크림색 점무늬, 위쪽 뚜껑 띠, 세로 리본과 매듭. 물건은 상자 뒤에서 윗부분이 나오게 그립니다. */
+function GiftBoxFront({ eraser = true }: { eraser?: boolean }) {
+  const dots: Array<[number, number]> = [[13, 47], [13, 56], [21, 43], [21, 52], [29, 56], [47, 56], [52, 47], [52, 56], [29, 43]]
   return (
     <g>
-      <path d="M4 38 H60 L55 61 H9 Z" fill={WICKER} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M6 45 H58 M7.5 52 H56.5 M8.5 58 H55.5" stroke={WICKER_DARK} strokeWidth="1.6" />
-      <path d="M14 38 L17 61 M24 38 L25 61 M34 38 L34 61 M44 38 L43 61 M54 38 L51 61" stroke={WICKER_DARK} strokeWidth="1.4" strokeDasharray="3 3" />
-      <rect x="2" y="34" width="60" height="7" rx="3.5" fill="#b9843f" stroke={INK} strokeWidth="2.2" />
-      <path d="M32 34 C26 26 18 29 21 33 C23 36 29 35 32 34 Z M32 34 C38 26 46 29 43 33 C41 36 35 35 32 34 Z" fill={RED} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
-      <circle cx="32" cy="34" r="2.8" fill={RED} stroke={INK} strokeWidth="1.6" />
+      <path d="M7 39 H57 V61 H7 Z" fill={BOX} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <g fill={CREAM}>{dots.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="1.5" />)}</g>
+      <rect x="39" y="39" width="7" height="22" fill={CREAM} stroke={INK} strokeWidth="1.8" />
+      <rect x="4" y="32" width="56" height="8" rx="2" fill={BOX_DARK} stroke={INK} strokeWidth="2.2" />
+      <path d="M42.5 33 C37 24 29 28 32 32 C34 35 40 34 42.5 33 Z M42.5 33 C48 24 56 28 53 32 C51 35 45 34 42.5 33 Z" fill={CREAM} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="42.5" cy="33.5" r="2.8" fill={CREAM} stroke={INK} strokeWidth="1.6" />
+      {eraser && <g transform="translate(23 50) rotate(-8) scale(.5) translate(-32 -38)"><Eraser /></g>}
     </g>
   )
 }
@@ -151,11 +149,9 @@ function BasketFront() {
 function BigSet() {
   return (
     <>
-      <BasketBack />
-      <g transform="translate(-4 0) scale(.6)"><Bag /></g>
-      <g transform="translate(30 4) scale(.6)"><Bottle /></g>
-      <g transform="translate(35 22) rotate(-10) scale(.5) translate(-32 -38)"><Eraser /></g>
-      <BasketFront />
+      <g transform="translate(-2 0) scale(.62)"><Bag /></g>
+      <g transform="translate(24 0) scale(.62)"><Bottle /></g>
+      <GiftBoxFront />
     </>
   )
 }
@@ -163,12 +159,10 @@ function BigSet() {
 function FullSet() {
   return (
     <>
-      <BasketBack />
-      <g transform="translate(-5 2) scale(.56)"><Bag /></g>
-      <g transform="translate(34 2) scale(.56)"><Bottle /></g>
-      <g transform="translate(13 0) scale(.5)"><Memo /></g>
-      <g transform="translate(24 16) rotate(14 32 20) scale(.4)"><Eraser /></g>
-      <BasketFront />
+      <g transform="translate(-4 2) scale(.52)"><Bag /></g>
+      <g transform="translate(18 -1) scale(.56)"><Memo /></g>
+      <g transform="translate(37 2) scale(.52)"><Bottle /></g>
+      <GiftBoxFront />
     </>
   )
 }
