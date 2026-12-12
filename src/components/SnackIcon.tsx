@@ -154,7 +154,7 @@ function BigSet() {
       <BasketBack />
       <g transform="translate(-4 0) scale(.6)"><Bag /></g>
       <g transform="translate(30 4) scale(.6)"><Bottle /></g>
-      <g transform="translate(16 14) rotate(-14 32 20) scale(.45)"><Eraser /></g>
+      <g transform="translate(35 22) rotate(-10) scale(.5) translate(-32 -38)"><Eraser /></g>
       <BasketFront />
     </>
   )
