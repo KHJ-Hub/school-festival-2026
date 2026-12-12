@@ -66,7 +66,7 @@ export function AdminRoster({ roster, accounts, onAddRoster, onReset, onRemove, 
   }
 
   const resetEveryone = async () => {
-    const typed = window.prompt(`모든 학생(등록 ${accounts.length}명)을 초기화해요. 되돌릴 수 없어요.\n\n지워지는 것: 모든 계정·순위 닉네임·코인 신청·지급·교환권, 순위 화면\n남는 것: 명단(학번·이름), 간식 메뉴\n\n정말 하려면 아래 칸에 "초기화"라고 써 주세요.`)
+    const typed = window.prompt(`모든 학생(등록 ${accounts.length}명)을 초기화해요. 되돌릴 수 없어요.\n\n지워지는 것: 모든 계정·순위 닉네임·코인 신청·지급·교환권, 순위판\n남는 것: 명단(학번·이름), 간식 메뉴\n\n정말 하려면 아래 칸에 "초기화"라고 써 주세요.`)
     if (typed === null) return
     if (typed.trim() !== '초기화') return setNote('"초기화"라고 정확히 써야 진행돼요. 아무것도 지우지 않았어요.')
     setBusy(true)
