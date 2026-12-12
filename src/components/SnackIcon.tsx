@@ -127,45 +127,37 @@ function SmallSet() {
   )
 }
 
-const BOX = '#c8322b'
-const BOX_DARK = '#9c241e'
-
-/** 선물 상자 앞면: 빨간 몸통에 크림색 점무늬, 위쪽 뚜껑 띠, 세로 리본과 매듭. 물건은 상자 뒤에서 윗부분이 나오게 그립니다. */
-function GiftBoxFront({ eraser = true }: { eraser?: boolean }) {
-  const dots: Array<[number, number]> = [[13, 47], [13, 56], [21, 43], [21, 52], [29, 56], [47, 56], [52, 47], [52, 56], [29, 43]]
-  return (
-    <g>
-      <path d="M7 39 H57 V61 H7 Z" fill={BOX} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-      <g fill={CREAM}>{dots.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="1.5" />)}</g>
-      <rect x="39" y="39" width="7" height="22" fill={CREAM} stroke={INK} strokeWidth="1.8" />
-      <rect x="4" y="32" width="56" height="8" rx="2" fill={BOX_DARK} stroke={INK} strokeWidth="2.2" />
-      <path d="M42.5 33 C37 24 29 28 32 32 C34 35 40 34 42.5 33 Z M42.5 33 C48 24 56 28 53 32 C51 35 45 34 42.5 33 Z" fill={CREAM} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
-      <circle cx="42.5" cy="33.5" r="2.8" fill={CREAM} stroke={INK} strokeWidth="1.6" />
-      {eraser && <g transform="translate(23 50) rotate(-8) scale(.5) translate(-32 -38)"><Eraser /></g>}
-    </g>
-  )
+/** 세트 그림 사이의 "+" 표시 (x 위치만 받고 세로는 가운데). */
+function Plus({ x }: { x: number }) {
+  return <path d={`M${x - 4.5} 33 H${x + 4.5} M${x} 28.5 V37.5`} stroke={RED} strokeWidth="3.4" strokeLinecap="round" />
 }
 
+/** 큰 세트 = 팝콘 + 음료(기본) + 독도 지우개. 가로로 긴 그림(폭 112). */
 function BigSet() {
   return (
     <>
-      <g transform="translate(-2 0) scale(.62)"><Bag /></g>
-      <g transform="translate(24 0) scale(.62)"><Bottle /></g>
-      <GiftBoxFront />
+      <SetArt />
+      <Plus x={63} />
+      <g transform="translate(63.5 6) rotate(-6 24 17) scale(.76)"><Eraser /></g>
     </>
   )
 }
 
+/** 풀세트 = 팝콘 + 음료(기본) + 독도 지우개 + 독도 메모지. 가로로 긴 그림(폭 156). */
 function FullSet() {
   return (
     <>
-      <g transform="translate(-4 2) scale(.52)"><Bag /></g>
-      <g transform="translate(18 -1) scale(.56)"><Memo /></g>
-      <g transform="translate(37 2) scale(.52)"><Bottle /></g>
-      <GiftBoxFront />
+      <SetArt />
+      <Plus x={63} />
+      <g transform="translate(63.5 6) rotate(-6 24 17) scale(.76)"><Eraser /></g>
+      <Plus x={113} />
+      <g transform="translate(110 8) scale(.72)"><Memo /></g>
     </>
   )
 }
+
+/** 가로로 긴 그림의 폭(세로는 항상 64). 나머지는 정사각형(64). */
+const ART_WIDTH: Partial<Record<Kind, number>> = { bigset: 112, fullset: 156 }
 
 export function snackArtKind(menuName: string): Kind | null {
   return SNACK_ART.find(([pattern]) => pattern.test(menuName))?.[1] ?? null
@@ -175,8 +167,9 @@ export function snackArtKind(menuName: string): Kind | null {
 export function SnackIcon({ menuName, fallback }: { menuName: string; fallback: string }) {
   const kind = snackArtKind(menuName)
   if (!kind) return <span className="snack-emoji-faded">{fallback}</span>
+  const w = ART_WIDTH[kind] ?? 64
   return (
-    <svg className="snack-art" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true" focusable="false">
+    <svg className={w > 64 ? 'snack-art snack-wide' : 'snack-art'} viewBox={`0 0 ${w} 64`} width={`${w / 64}em`} height="1em" aria-hidden="true" focusable="false">
       {kind === 'taste' && <Taste />}
       {kind === 'cup' && <Cup />}
       {kind === 'smallset' && <SmallSet />}

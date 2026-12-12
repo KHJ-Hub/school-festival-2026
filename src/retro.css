@@ -286,6 +286,10 @@ html body { background: var(--cream); color: var(--navy); }
 
 /* 간식 그림: 직접 그린 옛날 인쇄물 느낌 (src/components/SnackIcon.tsx) */
 .snack-art { display: block; width: 1.4em; height: 1.4em; }
+/* 가로로 긴 세트 그림(큰 세트·풀세트): 높이는 그대로, 폭은 비율대로, 칸보다는 넘치지 않게 */
+.snack-art.snack-wide { width: auto; max-width: 100%; height: 1.4em; }
+/* 교환권 윗부분: 가로로 긴 세트 그림은 동그란 칸보다 넓게 */
+.ticket-emoji:has(.snack-wide) { width: min(100%, 230px); margin-inline: auto; border-radius: 12px; }
 .shelf-emoji { display: grid; place-items: center; height: 76px; }
 .snack-emoji-faded { filter: sepia(.55) saturate(.85) contrast(1.05); }
 
