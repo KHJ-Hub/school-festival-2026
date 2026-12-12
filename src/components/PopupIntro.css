@@ -36,3 +36,8 @@
 .popup-fold > summary::after { content: '접기'; flex: none; padding: 7px 14px; border-radius: 999px; background: #f1e9df; color: #5d4c44; font: 15px 'Gowun Dodum'; font-weight: 700; }
 .popup-fold:not([open]) > summary::after { content: '펼치기'; }
 .popup-fold[open] > summary { margin-bottom: 16px; }
+
+/* 영업 시간 한 줄 안내 */
+.popup-hours { margin: 12px 0 14px; display: grid; gap: 6px; }
+.popup-hours span { display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #fff1de; border: 2px solid #f2c48a; font-size: 15px; word-break: keep-all; }
+.popup-hours b { flex: none; min-width: 5.2em; font-size: 12px; color: #b4650b; }

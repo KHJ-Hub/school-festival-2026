@@ -14,6 +14,11 @@ export function VisitorSteps() {
     <section className="popup-intro" aria-label="관람객 체험 단계">
       <details className="popup-card popup-fold">
         <summary><h2>배정상회 이용법</h2></summary>
+        <p className="popup-hours">
+          <span><b>영업</b>12월 29일(화) 오전 10시 ~ 낮 12시</span>
+          <span><b>마지막 입장</b>오전 11시 30분</span>
+          <span><b>장소</b>5층 회의실</span>
+        </p>
         <ol className="popup-steps">
           {STEPS.map((step) => (
             <li key={step.no} className={step.tone}>
