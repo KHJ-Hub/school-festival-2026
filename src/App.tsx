@@ -4,7 +4,6 @@ import { AdminLock, AdminPasswordChange } from './components/AdminLock'
 import { AdminGrant } from './components/AdminGrant'
 import { AdminInventory, AdminMenus } from './components/AdminMenus'
 import { AdminRoster } from './components/AdminRoster'
-import { AdminTeacherTry } from './components/AdminTeacherTry'
 import { readTryHash } from './components/teacherTry'
 import { AdminRankingSync, FestivalLive, RankingBoard, StudentIdBox } from './components/FestivalLive'
 import { ModeSwitcher, type AppMode } from './components/ModeSwitcher'
@@ -162,7 +161,7 @@ function App() {
 
         {isAdmin && <AdminRankingSync />}
 
-        {/* 운영진 화면 순서: 코인 승인·교환권 스캔(자주 쓰는 것) → 코인 직접 지급 → 재고 품목 → 간식 메뉴 → 학생 등록 관리 → 선생님 체험 → 비밀번호 바꾸기 */}
+        {/* 운영진 화면 순서: 코인 승인·교환권 스캔(자주 쓰는 것) → 코인 직접 지급 → 재고 품목 → 간식 메뉴 → 학생 등록 관리 → 비밀번호 바꾸기 */}
         {!lab && (mode === 'student' || (mode === 'admin' && isAdmin)) && <FestivalLive mode={mode} me={isAdmin ? null : me} isAdmin={isAdmin} />}
 
         {!lab && mode === 'admin' && isAdmin && (
@@ -171,7 +170,6 @@ function App() {
             <AdminInventory />
             <AdminMenus vouchers={admin.vouchers} vouchersLoaded={admin.vouchersLoaded} />
             <AdminRoster roster={admin.roster} accounts={admin.accounts} onAddRoster={saveRoster} onReset={resetStudent} onRemove={removeStudentRecords} onResetAll={resetAllStudents} />
-            <AdminTeacherTry roster={admin.roster} accounts={admin.accounts} onAddRoster={saveRoster} onRemove={removeStudentRecords} />
             <AdminPasswordChange />
           </div>
         )}
