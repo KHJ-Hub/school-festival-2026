@@ -41,6 +41,7 @@ import './FestivalLive.css'
 import { useFold } from './adminFold'
 import { redeemAtBooth } from './voucherUse'
 import { grantsForRanking } from './jobGrant'
+import { withTiedRanks } from './rankTies'
 import { withStock, componentsText } from './stockRules'
 
 /**
@@ -570,7 +571,7 @@ export function RankingBoard() {
         <>
           <ol className="board-podium">
             {podium.map((row, index) => row ? (
-              <li key={row.rank} className={`rank-${row.rank}`}>
+              <li key={`${row.rank}-${row.nickname}`} className={`rank-${row.rank}`}>
                 <span className="board-medal" aria-hidden="true">{HONORS[row.rank]?.icon}</span>
                 <span className="board-honor">{HONORS[row.rank]?.title}</span>
                 <b>{row.rank}위</b>
@@ -581,7 +582,7 @@ export function RankingBoard() {
           </ol>
           {rest.length > 0 && (
             <ol className="board-list">
-              {rest.map((row) => <li key={row.rank}><b>{row.rank}위</b><span>{row.nickname}</span><strong>{row.total}<small> coin</small></strong></li>)}
+              {rest.map((row) => <li key={`${row.rank}-${row.nickname}`}><b>{row.rank}위</b><span>{row.nickname}</span><strong>{row.total}<small> coin</small></strong></li>)}
             </ol>
           )}
         </>
@@ -605,7 +606,8 @@ export function AdminRankingSync() {
     // 9로 시작하는 학번(연습·선생님 체험용)은 랭킹에 넣지 않습니다(학생 상품 순위가 밀리지 않게).
     // 알바 보상 코인은 운영진 스위치(기본: 뺌)에 따라 랭킹에서만 뺍니다. 간식 교환용 잔액과 학생 화면의 "모은 코인"은 그대로입니다.
     const studentGrants = grantsForRanking(all.grants.filter((grant) => !grant.studentId.startsWith('9')), includeJob)
-    const rows = safe(() => rankByTotalEarned(studentGrants, 10), []).map((row) => ({
+    // 동점이면 같은 순위(1위, 1위, 3위)로 다시 매겨서 저장합니다.
+    const rows = withTiedRanks(safe(() => rankByTotalEarned(studentGrants, 10), [])).map((row) => ({
       rank: row.rank,
       nickname: all.accounts.find((account) => account.studentId === row.studentId)?.nickname ?? '닉네임 없음',
       total: row.total,
