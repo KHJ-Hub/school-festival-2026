@@ -556,7 +556,7 @@ export function RankingBoard() {
       <div className="board-head">
         <div>
           <h2>코인 순위 상위 열 명</h2>
-          <p>지금까지 모은 코인 순위예요. 1등은 시크릿 박스에 도전!</p>
+          <p><span className="board-line">지금까지 모은 코인 순위예요.</span> <span className="board-line">코인을 모아 시크릿 박스에 도전!</span></p>
         </div>
         <div className="board-tags">
           <span className="board-live"><i aria-hidden="true" /> 실시간</span>
