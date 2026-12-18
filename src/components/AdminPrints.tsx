@@ -16,7 +16,7 @@ export function AdminPrints() {
       </div>
       {open && (
         <ul className="print-links">
-          <li><a className="primary-button" href={`${BASE}posters/index.html`} target="_blank" rel="noreferrer">포스터 (40장)</a></li>
+          <li><a className="primary-button" href={`${BASE}posters/index.html`} target="_blank" rel="noreferrer">포스터 (41장)</a></li>
           <li><a className="primary-button" href={`${BASE}posters/staff.html`} target="_blank" rel="noreferrer">점원·알바생 명찰 (3장)</a></li>
           <li className="print-tip">인쇄 창에서 "배경 그래픽"을 켜고, 명찰은 배율 100%로 뽑아요.</li>
         </ul>
