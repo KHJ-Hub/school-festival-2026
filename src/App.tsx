@@ -4,6 +4,7 @@ import { AdminLock, AdminPasswordChange } from './components/AdminLock'
 import { AdminGrant } from './components/AdminGrant'
 import { AdminInventory, AdminMenus } from './components/AdminMenus'
 import { AdminRoster } from './components/AdminRoster'
+import { AdminPrints } from './components/AdminPrints'
 import { readTryHash } from './components/teacherTry'
 import { AdminRankingSync, FestivalLive, RankingBoard, StudentIdBox } from './components/FestivalLive'
 import { ModeSwitcher, type AppMode } from './components/ModeSwitcher'
@@ -170,6 +171,7 @@ function App() {
             <AdminInventory />
             <AdminMenus vouchers={admin.vouchers} vouchersLoaded={admin.vouchersLoaded} />
             <AdminRoster roster={admin.roster} accounts={admin.accounts} onAddRoster={saveRoster} onReset={resetStudent} onRemove={removeStudentRecords} onResetAll={resetAllStudents} />
+            <AdminPrints />
             <AdminPasswordChange />
           </div>
         )}
