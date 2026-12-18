@@ -347,3 +347,7 @@ html body { background: var(--cream); color: var(--navy); }
 
 /* 순위판 안내 문구: 문장 단위로 줄바꿈(폰에서 단어 중간이 잘리지 않게) */
 .app-shell .board-head p .board-line { display: block; word-break: keep-all; }
+
+.print-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.print-links a { display: block; text-align: center; text-decoration: none; }
+.print-tip { font-size: 14px; color: #5b6b5f; word-break: keep-all; }
