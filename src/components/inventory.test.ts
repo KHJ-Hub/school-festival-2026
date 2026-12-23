@@ -32,7 +32,7 @@ beforeEach(async () => {
   resetFake()
   asAdmin()
   await seedFestivalStock()
-  for (const id of ['small-popcorn', 'big-popcorn', 'taste-popcorn', 'drink', 'dokdo-memo', 'dokdo-eraser']) await setStockQty(id, 5)
+  for (const id of ['small-popcorn', 'taste-popcorn', 'drink', 'dokdo-memo', 'dokdo-eraser']) await setStockQty(id, 5)
   putDoc('accounts/10101', { uid: 'student-a', name: '가', nickname: '하나' })
   putDoc('accounts/10102', { uid: 'student-b', name: '나', nickname: '둘' })
   putDoc('students/10101/grants/g1', { requestId: 'r-1', amount: 10 })
@@ -48,11 +48,11 @@ describe('구성품 4종류', () => {
 })
 
 describe('교환하면 구성품 재고가 함께 줄어든다', () => {
-  it('풀세트 교환 시 큰 팝콘·음료·지우개·메모지 4개가 1씩 함께 줄고 나머지는 그대로다', async () => {
+  it('풀세트 교환 시 팝콘 봉투 2개와 음료·지우개·메모지 1개씩이 함께 줄고 나머지는 그대로다', async () => {
     const result = await exchangeVoucher('10101', menu('full-set'))
     expect(result.ok).toBe(true)
-    expect([qty('big-popcorn'), qty('drink'), qty('dokdo-eraser'), qty('dokdo-memo')]).toEqual([4, 4, 4, 4])
-    expect([qty('small-popcorn'), qty('taste-popcorn')]).toEqual([5, 5])
+    expect([qty('small-popcorn'), qty('drink'), qty('dokdo-eraser'), qty('dokdo-memo')]).toEqual([3, 4, 4, 4])
+    expect(qty('taste-popcorn')).toBe(5)
     const [voucher] = vouchersOf('10101')
     expect(voucher?.data).toMatchObject({ menuId: 'full-set', cost: 6, status: 'issued' })
     expect(readDoc('students/10101/meta/exchange')?.code).toBe(voucher?.path.split('/').pop())
@@ -62,7 +62,7 @@ describe('교환하면 구성품 재고가 함께 줄어든다', () => {
   it('규칙 우회: 재고를 안 줄이고 교환권만 만들면 서버가 막는다', async () => {
     const { writeBatch, doc } = await import('firebase/firestore')
     const batch = writeBatch({} as never)
-    batch.set(doc({} as never, 'students', '10101', 'vouchers', 'FAKE1234'), { menuId: 'big', menuName: '큰 팝콘', cost: 3, status: 'issued', uid: 'student-a', components: { 'big-popcorn': 1 } })
+    batch.set(doc({} as never, 'students', '10101', 'vouchers', 'FAKE1234'), { menuId: 'big', menuName: '큰 팝콘', cost: 3, status: 'issued', uid: 'student-a', components: { 'small-popcorn': 2 } })
     batch.set(doc({} as never, 'students', '10101', 'meta', 'exchange'), { code: 'FAKE1234' })
     await expect(batch.commit()).rejects.toMatchObject({ code: 'permission-denied' })
     expect(vouchersOf('10101')).toHaveLength(0)
@@ -77,10 +77,10 @@ describe('교환하면 구성품 재고가 함께 줄어든다', () => {
 
 describe('서버가 교환을 막았을 때 안내', () => {
   it('메뉴 구성이 서버 메뉴와 다르면 막히고, 잠금이 없으니 "failed"(다시 눌러 주세요)로 안내한다', async () => {
-    const tampered = { ...menu('big'), components: { 'big-popcorn': 2 } }
+    const tampered = { ...menu('big'), components: { 'small-popcorn': 1 } }
     expect(await exchangeVoucher('10101', tampered)).toEqual({ ok: false, reason: 'failed' })
     expect(vouchersOf('10101')).toHaveLength(0)
-    expect(qty('big-popcorn')).toBe(5)
+    expect(qty('small-popcorn')).toBe(5)
   })
 })
 
@@ -92,7 +92,7 @@ describe('운영진 교환 취소', () => {
     asAdmin()
     const cancel = await cancelExchange('10101', first.ok ? first.code : '')
     expect(cancel).toEqual({ ok: true })
-    expect([qty('big-popcorn'), qty('drink'), qty('dokdo-eraser'), qty('dokdo-memo')]).toEqual([5, 5, 5, 5])
+    expect([qty('small-popcorn'), qty('drink'), qty('dokdo-eraser'), qty('dokdo-memo')]).toEqual([5, 5, 5, 5])
     expect(balance('10101')).toBe(10)
     expect(readDoc('students/10101/meta/exchange')).toBeUndefined()
     asStudent()
@@ -110,7 +110,7 @@ describe('운영진 교환 취소', () => {
     await saveVoucherUse(before, before.map((voucher: { id: string }) => (voucher.id === code ? { ...(voucher as object), status: 'used' } : voucher)) as never[])
     expect(readDoc(`students/10101/vouchers/${code}`)?.status).toBe('used')
     expect(await cancelExchange('10101', code)).toEqual({ ok: false, reason: 'used' })
-    expect(qty('big-popcorn')).toBe(4)
+    expect(qty('small-popcorn')).toBe(3)
     expect(balance('10101')).toBe(7)
     expect(readDoc('students/10101/meta/exchange')?.code).toBe(code)
   })
@@ -135,13 +135,12 @@ describe('동시에 누르기', () => {
     // 재고는 나온 교환권 한 장만큼만 줄었다
     const used = vouchersOf('10101')[0]!.data.menuId
     expect(qty('drink')).toBe(4)
-    expect(qty('big-popcorn')).toBe(used === 'full-set' ? 4 : 5)
-    expect(qty('small-popcorn')).toBe(used === 'small-set' ? 4 : 5)
+    expect(qty('small-popcorn')).toBe(used === 'full-set' ? 3 : 4)
   })
 
-  it('남은 재고가 1개일 때 두 학생이 동시에 눌러도 한 명만 받고 재고는 0 아래로 안 내려간다', async () => {
+  it('큰 팝콘 하나만큼(2봉) 남았을 때 두 학생이 동시에 눌러도 한 명만 받고 재고는 0 아래로 안 내려간다', async () => {
     asAdmin()
-    await setStockQty('big-popcorn', 1)
+    await setStockQty('small-popcorn', 2)
     asStudent()
     const a = exchangeVoucher('10101', menu('big'))
     asStudent('student-b')
@@ -149,9 +148,21 @@ describe('동시에 누르기', () => {
     const b = exchangeVoucher('10102', menu('big'))
     const results = await Promise.all([a, b])
     expect(results.filter((result) => result.ok)).toHaveLength(1)
-    expect(results.filter((result) => !result.ok)).toEqual([{ ok: false, reason: 'soldout', item: '큰 팝콘' }])
-    expect(qty('big-popcorn')).toBe(0)
+    expect(results.filter((result) => !result.ok)).toEqual([{ ok: false, reason: 'soldout', item: '팝콘 봉투' }])
+    expect(qty('small-popcorn')).toBe(0)
     expect(vouchersOf('10101').length + vouchersOf('10102').length).toBe(1)
+  })
+})
+
+describe('축제 기본 구성', () => {
+  it('예전 "큰 팝콘" 품목은 지우고, 팝콘이 1봉 남으면 큰 팝콘이 든 메뉴만 품절이다', async () => {
+    asAdmin()
+    putDoc('inventory/big-popcorn', { name: '큰 팝콘', qty: 0, order: 1 })
+    await seedFestivalStock()
+    expect(readDoc('inventory/big-popcorn')).toBeUndefined()
+    for (const item of items()) await setStockQty(item.id, 1)
+    const soldOut = withStock(FESTIVAL_MENUS, items()).filter((item) => !item.enabled).map((item) => item.id)
+    expect(soldOut.sort()).toEqual(['big', 'big-set', 'full-set'])
   })
 })
 
@@ -170,7 +181,7 @@ describe('재고 0이면 품절', () => {
     await setStockQty('dokdo-eraser', 0)
     asStudent()
     expect(await exchangeVoucher('10101', menu('full-set'))).toEqual({ ok: false, reason: 'soldout', item: '독도 지우개' })
-    expect([qty('big-popcorn'), qty('drink'), qty('dokdo-memo'), qty('dokdo-eraser')]).toEqual([5, 5, 5, 0])
+    expect([qty('small-popcorn'), qty('drink'), qty('dokdo-memo'), qty('dokdo-eraser')]).toEqual([5, 5, 5, 0])
     expect(vouchersOf('10101')).toHaveLength(0)
   })
 })

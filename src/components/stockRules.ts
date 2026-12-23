@@ -52,19 +52,22 @@ export function checkComponents(components: Components): string | null {
 
 /** 축제 기본 구성(운영진 화면의 [축제 기본 구성 넣기]). 수량은 0으로 만들고 운영진이 실제 수량을 넣습니다. */
 export const FESTIVAL_ITEMS: StockItem[] = [
-  { id: 'small-popcorn', name: '작은 팝콘', qty: 0, order: 0 },
-  { id: 'big-popcorn', name: '큰 팝콘', qty: 0, order: 1 },
-  { id: 'taste-popcorn', name: '맛보기 팝콘', qty: 0, order: 2 },
-  { id: 'drink', name: '음료', qty: 0, order: 3 },
-  { id: 'dokdo-memo', name: '독도 메모지', qty: 0, order: 4 },
-  { id: 'dokdo-eraser', name: '독도 지우개', qty: 0, order: 5 },
+  // 봉투가 한 종류(작은 봉투)라서 작은 팝콘은 1봉, 큰 팝콘은 2봉입니다.
+  { id: 'small-popcorn', name: '팝콘 봉투', qty: 0, order: 0 },
+  { id: 'taste-popcorn', name: '맛보기 팝콘', qty: 0, order: 1 },
+  { id: 'drink', name: '음료', qty: 0, order: 2 },
+  { id: 'dokdo-memo', name: '독도 메모지', qty: 0, order: 3 },
+  { id: 'dokdo-eraser', name: '독도 지우개', qty: 0, order: 4 },
 ]
+
+/** 예전 기본 구성에만 있던 품목. [축제 기본 구성]을 누르면 함께 지웁니다. */
+export const OLD_FESTIVAL_ITEM_IDS = ['big-popcorn']
 
 export const FESTIVAL_MENUS: MenuLike[] = [
   { id: 'taste', name: '맛보기', cost: 1, enabled: true, components: { 'taste-popcorn': 1 } },
   { id: 'small', name: '작은 팝콘', cost: 2, enabled: true, components: { 'small-popcorn': 1 } },
-  { id: 'big', name: '큰 팝콘', cost: 3, enabled: true, components: { 'big-popcorn': 1 } },
+  { id: 'big', name: '큰 팝콘', cost: 3, enabled: true, components: { 'small-popcorn': 2 } },
   { id: 'small-set', name: '작은 세트', cost: 4, enabled: true, components: { 'small-popcorn': 1, drink: 1 } },
-  { id: 'big-set', name: '큰 세트', cost: 5, enabled: true, components: { 'big-popcorn': 1, drink: 1, 'dokdo-eraser': 1 } },
-  { id: 'full-set', name: '풀세트', cost: 6, enabled: true, components: { 'big-popcorn': 1, drink: 1, 'dokdo-eraser': 1, 'dokdo-memo': 1 } },
+  { id: 'big-set', name: '큰 세트', cost: 5, enabled: true, components: { 'small-popcorn': 2, drink: 1, 'dokdo-eraser': 1 } },
+  { id: 'full-set', name: '풀세트', cost: 6, enabled: true, components: { 'small-popcorn': 2, drink: 1, 'dokdo-eraser': 1, 'dokdo-memo': 1 } },
 ]
