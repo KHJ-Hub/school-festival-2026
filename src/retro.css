@@ -351,3 +351,6 @@ html body { background: var(--cream); color: var(--navy); }
 .print-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .print-links a { display: block; text-align: center; text-decoration: none; }
 .print-tip { font-size: 14px; color: #5b6b5f; word-break: keep-all; }
+
+/* 진열대 메뉴 이름 아래 구성(예: 팝콘 봉투 2 + 음료 1) */
+.shelf-name small { font-size: 13px; font-weight: 400; line-height: 1.35; }

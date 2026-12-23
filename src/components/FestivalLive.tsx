@@ -432,7 +432,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
               {menus.map((menu) => (
                 <li key={menu.id} className={`shelf-item ${menu.enabled ? '' : 'sold-out'}`}>
                   <span className="shelf-emoji" aria-hidden="true"><SnackIcon menuName={menu.name} fallback={snackEmoji(menu.name)} /></span>
-                  <span className="shelf-name">{menu.name}</span>
+                  <span className="shelf-name">{menu.name}{!exchangedAll && stockItems.length > 0 && <small>{componentsText(menuList.find((item) => item.id === menu.id)?.components ?? {}, stockItems)}</small>}</span>
                   <span className="price-tag" aria-label={`가격 ${menu.cost}코인`}>{menu.cost}<small>코인</small></span>
                   {!menu.enabled && <span className="soldout-stamp" aria-hidden="true">품절</span>}
                   {!menu.enabled ? <button disabled>품절</button> : exchangedAll ? <button disabled>교환 완료</button> : <button onClick={() => void exchange(menu.id)} disabled={exchangeBusy}>{exchangeBusy ? '교환 중…' : '교환하기'}</button>}

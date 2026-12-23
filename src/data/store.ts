@@ -24,7 +24,7 @@ import {
 import { auth, db } from '../firebase'
 import { normalizeForCheck, type Account, type RosterEntry } from '../components/nicknameRules'
 import { isJobGrant, JOB_GRANT_ID, type GrantKind } from '../components/jobGrant'
-import { FESTIVAL_ITEMS, FESTIVAL_MENUS, type Components, type StockItem } from '../components/stockRules'
+import { FESTIVAL_ITEMS, FESTIVAL_MENUS, OLD_FESTIVAL_ITEM_IDS, type Components, type StockItem } from '../components/stockRules'
 import { DEMO_MENUS } from '../tasks/fixtures'
 import type { CoinGrant, CoinRequest, SnackMenu, TaskVoucher } from '../tasks/taskTypes'
 
@@ -197,10 +197,11 @@ export async function removeStockItem(itemId: string): Promise<void> {
   await deleteDoc(doc(db, 'inventory', itemId))
 }
 
-/** [축제 기본 구성 넣기]: 품목 6개(수량 0)와 메뉴 6개로 채웁니다. 이미 있는 메뉴 목록은 이 구성으로 바뀝니다. */
+/** [축제 기본 구성 넣기]: 품목 5개(수량 0)와 메뉴 6개로 채웁니다. 이미 있는 메뉴 목록은 이 구성으로 바뀝니다. */
 export async function seedFestivalStock(): Promise<void> {
   const batch = writeBatch(db)
   FESTIVAL_ITEMS.forEach((item) => batch.set(doc(db, 'inventory', item.id), { name: item.name, qty: item.qty, order: item.order }))
+  OLD_FESTIVAL_ITEM_IDS.forEach((id) => batch.delete(doc(db, 'inventory', id)))
   batch.set(doc(db, 'settings', 'menus'), { items: Object.fromEntries(FESTIVAL_MENUS.map((menu, order) => [menu.id, { name: menu.name, cost: menu.cost, enabled: menu.enabled, order, components: menu.components }])) })
   await batch.commit()
 }
@@ -225,7 +226,7 @@ export type ExchangeResult = { ok: true; code: string } | { ok: false; reason: '
  * 여러 명이 동시에 눌러도 트랜잭션이 다시 읽고 다시 계산해서 재고가 0 아래로 내려가지 않고,
  * 같은 학번 두 기기에서 동시에 눌러도 잠금 때문에 교환권은 한 장만 생깁니다(보안 규칙도 같은 걸 확인).
  */
-export async function exchangeVoucher(studentId: string, menu: StoreMenu): Promise<ExchangeResult> {
+export async function exchangeVoucher(studentId: string, menu: StoreMenu, triesLeft = 2): Promise<ExchangeResult> {
   const uid = auth.currentUser?.uid ?? ''
   const lockRef = exchangeLockRef(studentId)
   const parts = Object.entries(menu.components)
@@ -254,6 +255,11 @@ export async function exchangeVoucher(studentId: string, menu: StoreMenu): Promi
       if ((await getDoc(lockRef)).exists()) return { ok: false, reason: 'already' }
     } catch {
       // 잠금 확인도 못 하면 아래 '다시 눌러 주세요' 안내를 씁니다.
+    }
+    // 여러 명이 같은 순간에 같은 품목을 바꾸면 규칙이 늦은 쪽을 막을 수 있어서, 잠깐 쉬었다가 최신 재고로 다시 해 봅니다.
+    if (triesLeft > 0) {
+      await new Promise((resolve) => setTimeout(resolve, 200 + Math.random() * 400))
+      return exchangeVoucher(studentId, menu, triesLeft - 1)
     }
     return { ok: false, reason: 'failed' }
   }
