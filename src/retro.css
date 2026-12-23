@@ -354,3 +354,11 @@ html body { background: var(--cream); color: var(--navy); }
 
 /* 진열대 메뉴 이름 아래 구성(예: 팝콘 봉투 2 + 음료 1) */
 .shelf-name small { font-size: 13px; font-weight: 400; line-height: 1.35; }
+
+/* 공지 띠: 손님 화면과 순위판 간판 아래 */
+.shop-notice { display: flex; align-items: center; gap: 12px; margin: 16px 0 18px; padding: 14px 16px; border: 3px solid #c8322b; border-radius: 8px; background: #fff3c4; color: #7a1712; font-size: 18px; font-weight: 700; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.shop-notice b { flex: none; padding: 3px 10px; border-radius: 4px; background: #c8322b; color: #fffaf0; font-size: 15px; }
+@media (min-width: 1000px) { .shop-notice { font-size: 26px; } .shop-notice b { font-size: 20px; } }
+.notice-ready { display: grid; gap: 8px; margin-top: 14px; }
+.notice-ready button { width: 100%; min-height: 44px; padding: 10px 14px; border: 1.5px solid #1f5235; border-radius: 6px; background: #fffaf0; color: #1f5235; font: inherit; font-size: 15px; text-align: left; white-space: normal; word-break: keep-all; }
+.notice-ready button.ghost { border-color: #c8322b; background: #fbe3df; color: #9a1f19; text-align: center; font-weight: 700; }
