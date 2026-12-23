@@ -5,6 +5,7 @@ import { AdminGrant } from './components/AdminGrant'
 import { AdminInventory, AdminMenus } from './components/AdminMenus'
 import { AdminRoster } from './components/AdminRoster'
 import { AdminPrints } from './components/AdminPrints'
+import { AdminNotice, NoticeBanner } from './components/ShopNotice'
 import { readTryHash } from './components/teacherTry'
 import { AdminRankingSync, FestivalLive, RankingBoard, StudentIdBox } from './components/FestivalLive'
 import { ModeSwitcher, type AppMode } from './components/ModeSwitcher'
@@ -158,6 +159,8 @@ function App() {
           )}
         </section>
 
+        {!lab && mode !== 'admin' && <NoticeBanner />}
+
         {lab && (
           <>
             <TaskPlayground />
@@ -188,6 +191,7 @@ function App() {
 
         {!lab && mode === 'admin' && isAdmin && (
           <div className="admin-tools admin-tools-after">
+            <AdminNotice />
             <AdminGrant roster={admin.roster} accounts={admin.accounts} grants={admin.grants} />
             <AdminInventory />
             <AdminMenus vouchers={admin.vouchers} vouchersLoaded={admin.vouchersLoaded} />

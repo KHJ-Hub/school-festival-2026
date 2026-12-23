@@ -621,3 +621,22 @@ export async function saveBannedWords(words: string[]): Promise<void> {
 export async function saveAllowWords(allow: string[]): Promise<void> {
   await setDoc(doc(db, 'settings', 'bannedWords'), { allow }, { merge: true })
 }
+
+// ───── 공지 한 줄 ─────
+
+/**
+ * 손님 화면·순위판 공지. 모두 읽고 운영진만 쓰는 settings/bannedWords 문서의 notice 칸에 저장합니다
+ * (새 문서를 만들면 보안 규칙을 다시 게시해야 해서, 규칙이 이미 맞는 문서를 같이 씁니다).
+ */
+export function useNotice(): { text: string; loaded: boolean } {
+  const [state, setState] = useState({ text: '', loaded: false })
+  useEffect(() => onSnapshot(doc(db, 'settings', 'bannedWords'), (snap) => {
+    if (!snap.exists() && snap.metadata.fromCache) return
+    setState({ text: String(snap.data()?.notice ?? ''), loaded: true })
+  }, () => undefined), [])
+  return state
+}
+
+export async function saveNotice(notice: string): Promise<void> {
+  await setDoc(doc(db, 'settings', 'bannedWords'), { notice }, { merge: true })
+}
