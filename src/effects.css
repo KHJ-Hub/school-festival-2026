@@ -1,0 +1,56 @@
+/* 배정상회 효과: 교환권 크게 보기·뽑히는 효과, 코인 쏟아지기, 순위판 축하 (retro.css 다음에 불러옵니다) */
+
+/* ── 교환권 크게 보기: 바코드가 잘 찍히게 흰 바탕에 폭을 가득 ── */
+.gifticon-zoom { width: 100%; min-height: 48px; margin-top: 8px; border: 0; border-radius: 6px; background: var(--red); color: #fffaf0; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.gifticon.issued .gifticon-code .barcode { cursor: pointer; }
+.voucher-big { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; padding: 14px 0 max(16px, env(safe-area-inset-bottom)); background: #fff; color: var(--navy); overflow-y: auto; }
+.voucher-big-slot { display: none; }
+.voucher-big-window { width: 100%; max-width: 560px; margin: auto 0; }
+.voucher-big-ticket { position: relative; display: grid; justify-items: center; background: #fff; }
+.voucher-big-menu { position: relative; box-sizing: border-box; width: 100%; display: grid; justify-items: center; gap: 8px; padding: 0 16px 14px; text-align: center; }
+.voucher-big-art { flex: none; font-size: 52px; line-height: 1; }
+.voucher-big-menu strong { font: 34px/1.2 var(--sign); word-break: keep-all; }
+.voucher-big .barcode { display: block; width: 100%; height: clamp(150px, 32vh, 260px); shape-rendering: crispEdges; }
+.voucher-big-code { margin: 12px 0 0; color: #111; font: 700 28px ui-monospace, Consolas, monospace; letter-spacing: .14em; }
+.voucher-big-help { box-sizing: border-box; width: 100%; margin: 12px 0 0; padding: 12px 16px 14px; background: var(--cream); border-block: 3px dashed var(--navy-soft); text-align: center; font-size: 17px; line-height: 1.55; word-break: keep-all; }
+.voucher-big-done { margin: 24px 0; display: grid; gap: 14px; justify-items: center; font-size: 20px; }
+.voucher-big-done b { padding: 16px 26px; border: 6px double var(--red); border-radius: 12px; color: var(--red); font: 48px/1.1 var(--sign); transform: rotate(-8deg); }
+.voucher-big-close { flex: none; width: calc(100% - 32px); max-width: 528px; min-height: 54px; margin-top: 16px; border: 0; border-radius: 8px; background: var(--navy); color: #fffaf0; font: inherit; font-size: 19px; font-weight: 700; cursor: pointer; }
+.voucher-big-seal { position: absolute; bottom: 8px; right: 12px; box-sizing: border-box; width: 68px; height: 68px; display: grid; place-items: center; border: 4px solid var(--red); border-radius: 50%; color: var(--red); font: 19px/1.15 var(--sign); text-align: center; transform: rotate(12deg); pointer-events: none; }
+
+/* 교환 직후: 기계 구멍에서 교환권이 지이잉 내려오고 도장이 쾅 */
+.voucher-big.printing .voucher-big-slot { display: block; flex: none; width: min(100% - 16px, 580px); height: 16px; margin-top: auto; border-radius: 8px; background: #16261d; box-shadow: inset 0 4px 6px #000, 0 2px 0 #7d8b80; }
+.voucher-big.printing .voucher-big-window { margin: -6px 0 auto; padding-top: 6px; overflow: hidden; }
+.voucher-big.printing .voucher-big-ticket { animation: ticket-print 1.7s steps(17) both; }
+.voucher-big.printing .voucher-big-seal { animation: seal-hit .32s 1.85s cubic-bezier(.2, 1.4, .5, 1) both; }
+@keyframes ticket-print { from { transform: translateY(-101%); } }
+@keyframes seal-hit { from { opacity: 0; transform: rotate(12deg) scale(3); } }
+
+/* ── 코인 쏟아지기 ── */
+.coin-rain { position: fixed; inset: 0; z-index: 900; overflow: hidden; pointer-events: none; animation: effect-out .4s 3s both; }
+.coin-rain i { position: absolute; top: -60px; border: 3px solid #a8741a; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b0 0 12%, #ffd23f 32%, #e9a91f 100%); box-shadow: inset 0 0 0 3px #f7c948; animation: coin-fall linear both; }
+.coin-rain p { position: absolute; left: 50%; top: 38%; margin: 0; padding: 18px 30px; display: grid; gap: 4px; justify-items: center; border: 4px solid var(--navy); border-radius: 12px; background: #fff3c4; color: var(--navy); font-size: 20px; font-weight: 700; white-space: nowrap; transform: translate(-50%, -50%); animation: pop-in .4s .15s cubic-bezier(.2, 1.5, .5, 1) both; }
+.coin-rain strong { color: var(--red); font: 46px/1.1 var(--sign); }
+@keyframes coin-fall { to { transform: translateY(calc(100vh + 120px)) rotate(540deg); } }
+@keyframes pop-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.3); } }
+@keyframes effect-out { to { opacity: 0; } }
+
+/* ── 순위판 축하 ── */
+.cheer-sound { min-height: 36px; padding: 6px 12px; border: 1px solid #ffffff40; border-radius: 999px; background: #1a4530; color: var(--tv-cream); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.rank-cheer { position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; padding: 16px; overflow: hidden; pointer-events: none; background: #0f2418d9; animation: effect-in .25s both, effect-out .4s 3.6s forwards; }
+.rank-cheer.king { animation: effect-in .25s both, effect-out .4s 5.6s forwards; }
+.rank-cheer-card { box-sizing: border-box; max-width: 100%; padding: clamp(22px, 4vw, 56px) clamp(20px, 6vw, 96px); display: grid; gap: clamp(10px, 1.6vw, 24px); justify-items: center; text-align: center; border: 6px solid var(--tv-cream); border-radius: 14px; background: #163d2a; color: var(--tv-cream); box-shadow: 0 0 0 6px var(--red), 0 0 70px #ffd84d66; animation: cheer-pop .5s cubic-bezier(.2, 1.5, .5, 1) both; }
+.rank-cheer.king .rank-cheer-card { background: var(--red); box-shadow: 0 0 0 6px #ffd84d, 0 0 110px #ffd84d99; }
+.rank-cheer-card span { font: clamp(22px, 3.6vw, 52px)/1.2 var(--sign); word-break: keep-all; }
+.rank-cheer-card strong { color: #ffe08a; font: clamp(36px, 7.5vw, 116px)/1.15 var(--sign); word-break: keep-all; }
+.rank-cheer-card b { font: clamp(22px, 3.4vw, 50px)/1.2 var(--pixel); }
+.rank-cheer i { position: absolute; top: -30px; width: 14px; height: 22px; animation: paper-fall linear infinite both; }
+@keyframes effect-in { from { opacity: 0; } }
+@keyframes cheer-pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes paper-fall { to { transform: translate(40px, calc(100vh + 60px)) rotate(700deg); } }
+
+/* 움직임 줄이기를 켠 폰에서는 움직임 없이 글자만 보여 줍니다. */
+@media (prefers-reduced-motion: reduce) {
+  .voucher-big *, .coin-rain p, .rank-cheer-card { animation: none !important; }
+  .coin-rain i, .rank-cheer i { display: none; }
+}
