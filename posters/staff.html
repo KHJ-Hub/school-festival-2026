@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>배정상회 점원 명찰 (내지 100×126mm)</title><style>
+@font-face{font-family:'Galmuri11';src:url('./Galmuri11-Bold.woff2') format('woff2');font-weight:400 900}
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#cfc7b3;font-family:'Galmuri11','Malgun Gothic',sans-serif;color:#1f5235}
+.toolbar{position:sticky;top:0;z-index:5;background:#1f5235;color:#fbf3e0;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.toolbar button{font:inherit;padding:8px 14px;border:2px solid #fbf3e0;background:#c8322b;color:#fbf3e0;border-radius:6px;cursor:pointer}
+.toolbar span{font-size:13px;opacity:.9}
+.page{width:210mm;height:297mm;margin:12px auto;background:#fff;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+.grid{position:absolute;left:2mm;top:19.5mm;width:206mm;display:grid;grid-template-columns:100mm 100mm;grid-auto-rows:126mm;gap:6mm}
+.m{position:absolute;background:#444;display:block}
+.m.v{width:.2mm;height:5mm;transform:translateX(-.1mm)}
+.m.h{height:.2mm;width:4mm;transform:translateY(-.1mm)}
+.tag{width:100mm;height:126mm;background-color:#f1dfb0;background-image:radial-gradient(#d8c088 .32mm,transparent .38mm);background-size:3mm 3mm;display:flex;flex-direction:column;overflow:hidden}
+.awn{height:13mm;flex:none;background:repeating-linear-gradient(90deg,#c8322b 0 11mm,#fbf3e0 11mm 22mm);border-bottom:2.4mm solid #1f5235}
+.body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:7mm 7mm 8mm;text-align:center}
+.board{width:100%;background:#1f5235;border:1.6mm solid #0f2418;border-radius:3mm;padding:3.5mm 2mm 3mm;color:#fbf3e0;box-shadow:0 1.4mm 0 #0f2418;display:grid;gap:1.6mm;justify-items:center}
+.clubs{font-size:2.55mm;white-space:nowrap;letter-spacing:-.01em}
+.shop{font-size:15mm;line-height:1;letter-spacing:.05em;color:#fff4d6;text-shadow:.9mm .9mm 0 #0f2418;white-space:nowrap}
+.pill{font-size:7.5mm;background:#c8322b;color:#fbf3e0;border:.6mm solid #fbf3e0;border-radius:99mm;padding:1.2mm 7mm;white-space:nowrap}
+.pill.job{background:#f2b632;color:#1f2b1f;border-color:#1f5235}
+.jobbig{flex:1;display:grid;place-items:center;font-size:27mm;line-height:1;color:#c8322b;text-shadow:1.2mm 1.2mm 0 #f2b632;white-space:nowrap}
+.role{width:100%;min-height:24mm;display:grid;place-items:center;font-size:13mm;line-height:1;color:#c8322b;background:#fffaf0;border:1mm solid #1f5235;border-radius:3mm;box-shadow:1.2mm 1.2mm 0 #1f5235;white-space:nowrap;padding:0 2mm}
+.role.blank{border-style:dashed}
+.name{width:100%;display:flex;align-items:flex-end;gap:3mm;font-size:5.4mm}
+.name i{flex:1;border-bottom:.5mm solid #1f5235;height:8mm}
+@media print{html,body{background:#fff}.toolbar{display:none}.page{margin:0}}
+</style></head><body>
+<div class="toolbar"><button onclick="window.print()">인쇄 / PDF로 저장</button><span>점원 명찰 내지 · 100×126mm · 총 3장 · 점원 10개 + 알바생 2개 (3장째 아래 2개가 알바생) · 칸 사이는 6mm 틈</span><span>인쇄 크기는 반드시 <b>100%(실제 크기)</b>로! "용지에 맞춤"이면 크기가 틀어져요.</span><span>자르는 법: ① 가운데 틈(6mm) 가운데를 세로·가로로 한 번씩 잘라 4조각으로 → ② 각 조각을 가장자리 표시선에 맞춰 네 변 모두 잘라요.</span></div>
+<section class="page"><div class="marks"><u class="m v" style="left:2mm;top:12mm"></u><u class="m v" style="left:2mm;top:280mm"></u><u class="m v" style="left:2mm;top:145.5mm;height:6mm"></u><u class="m v" style="left:102mm;top:12mm"></u><u class="m v" style="left:102mm;top:280mm"></u><u class="m v" style="left:102mm;top:145.5mm;height:6mm"></u><u class="m v" style="left:108mm;top:12mm"></u><u class="m v" style="left:108mm;top:280mm"></u><u class="m v" style="left:108mm;top:145.5mm;height:6mm"></u><u class="m v" style="left:208mm;top:12mm"></u><u class="m v" style="left:208mm;top:280mm"></u><u class="m v" style="left:208mm;top:145.5mm;height:6mm"></u><u class="m h" style="top:19.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:19.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:19.5mm;left:208.6mm;width:1.4mm"></u><u class="m h" style="top:145.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:145.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:145.5mm;left:208.6mm;width:1.4mm"></u><u class="m h" style="top:151.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:151.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:151.5mm;left:208.6mm;width:1.4mm"></u><u class="m h" style="top:277.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:277.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:277.5mm;left:208.6mm;width:1.4mm"></u></div><div class="grid"><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">입구 안내</div>
+
+</div></div><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">OX 퀴즈</div>
+
+</div></div><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">게임장</div>
+
+</div></div><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">코인 확인소</div>
+
+</div></div></div></section>
+<section class="page"><div class="marks"><u class="m v" style="left:2mm;top:12mm"></u><u class="m v" style="left:2mm;top:280mm"></u><u class="m v" style="left:2mm;top:145.5mm;height:6mm"></u><u class="m v" style="left:102mm;top:12mm"></u><u class="m v" style="left:102mm;top:280mm"></u><u class="m v" style="left:102mm;top:145.5mm;height:6mm"></u><u class="m v" style="left:108mm;top:12mm"></u><u class="m v" style="left:108mm;top:280mm"></u><u class="m v" style="left:108mm;top:145.5mm;height:6mm"></u><u class="m v" style="left:208mm;top:12mm"></u><u class="m v" style="left:208mm;top:280mm"></u><u class="m v" style="left:208mm;top:145.5mm;height:6mm"></u><u class="m h" style="top:19.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:19.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:19.5mm;left:208.6mm;width:1.4mm"></u><u class="m h" style="top:145.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:145.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:145.5mm;left:208.6mm;width:1.4mm"></u><u class="m h" style="top:151.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:151.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:151.5mm;left:208.6mm;width:1.4mm"></u><u class="m h" style="top:277.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:277.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:277.5mm;left:208.6mm;width:1.4mm"></u></div><div class="grid"><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">계산대</div>
+
+</div></div><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">계산대</div>
+
+</div></div><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">팝콘 튀기기</div>
+
+</div></div><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">팝콘 튀기기</div>
+
+</div></div></div></section>
+<section class="page"><div class="marks"><u class="m v" style="left:2mm;top:12mm"></u><u class="m v" style="left:2mm;top:280mm"></u><u class="m v" style="left:2mm;top:145.5mm;height:6mm"></u><u class="m v" style="left:102mm;top:12mm"></u><u class="m v" style="left:102mm;top:280mm"></u><u class="m v" style="left:102mm;top:145.5mm;height:6mm"></u><u class="m v" style="left:108mm;top:12mm"></u><u class="m v" style="left:108mm;top:280mm"></u><u class="m v" style="left:108mm;top:145.5mm;height:6mm"></u><u class="m v" style="left:208mm;top:12mm"></u><u class="m v" style="left:208mm;top:280mm"></u><u class="m v" style="left:208mm;top:145.5mm;height:6mm"></u><u class="m h" style="top:19.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:19.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:19.5mm;left:208.6mm;width:1.4mm"></u><u class="m h" style="top:145.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:145.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:145.5mm;left:208.6mm;width:1.4mm"></u><u class="m h" style="top:151.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:151.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:151.5mm;left:208.6mm;width:1.4mm"></u><u class="m h" style="top:277.5mm;left:102mm;width:6mm"></u><u class="m h" style="top:277.5mm;left:0;width:1.4mm"></u><u class="m h" style="top:277.5mm;left:208.6mm;width:1.4mm"></u></div><div class="grid"><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">버터 뿌리기</div>
+
+</div></div><div class="tag gate"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="pill">점원</div>
+<div class="role">팝콘 담기</div>
+
+</div></div><div class="tag blank"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="jobbig">알바생</div>
+</div></div><div class="tag blank"><div class="awn"></div><div class="body">
+<div class="board"><span class="clubs">리틀엔지니어랩 × 보드게임동아리 × 국제이해문화탐구반</span><span class="shop">배정상회</span></div>
+<div class="jobbig">알바생</div>
+</div></div></div></section>
+</body></html>
