@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   StudentVoucherCard,
   calculateCoinBalance,
@@ -25,7 +25,6 @@ import {
   useAdminData,
   useInventory,
   useMenus,
-  useRanking,
   useRankingSettings,
   useRankingState,
   type StoredVoucher,
@@ -35,6 +34,10 @@ import { creditLabel } from '../credits'
 import { Barcode } from './Barcode'
 import { VoucherArt, snackEmoji } from './VoucherArt'
 import { SnackIcon } from './SnackIcon'
+import { VoucherBig } from './VoucherBig'
+import { CoinRain } from './CoinRain'
+import { RankCheer } from './RankCheer'
+import { QuietFail } from './QuietFail'
 import type { AppMode } from './ModeSwitcher'
 import type { Account } from './nicknameRules'
 import './FestivalLive.css'
@@ -248,6 +251,22 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
   const [message, setMessage] = useState('')
   const [scanCode, setScanCode] = useState('')
   const [scanned, setScanned] = useState<{ studentId: string; voucherId: string; held: boolean; outcome?: { ok: boolean; message: string } } | null>(null)
+  // 교환권 크게 보기. 폰의 뒤로 가기를 눌러도 사이트를 나가지 않고 큰 화면만 닫히게 방문 기록을 한 칸 만듭니다.
+  const [big, setBig] = useState<{ id: string; printing: boolean } | null>(null)
+  const openBig = (id: string, printing = false) => {
+    window.history.pushState({ voucherBig: true }, '')
+    setBig({ id, printing })
+  }
+  const closeBig = useCallback(() => {
+    setBig(null)
+    if (window.history.state?.voucherBig) window.history.back()
+  }, [])
+  useEffect(() => {
+    const onBack = () => setBig(null)
+    window.addEventListener('popstate', onBack)
+    return () => window.removeEventListener('popstate', onBack)
+  }, [])
+  const bigVoucher = big ? mine.vouchers.find((voucher) => voucher.id === big.id) : undefined
   const [lastNotBuilt, setLastNotBuilt] = useState<Record<number, boolean>>({})
 
   const balance = safe(() => calculateCoinBalance(studentId, mine.grants, mine.vouchers), 0)
@@ -320,6 +339,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
         if (saved.reason === 'soldout') return report(1, SHOP_TEXT.soldOut, false)
         return report(5, '사람이 몰려서 교환하지 못했어요. 잠시 뒤 다시 눌러 주세요.', false)
       }
+      openBig(saved.code, true)
     }
     report(5, result.ok ? `${menu.name} 교환권이 나왔어요! 아래 교환권을 계산대에서 보여 주세요.` : result.message, result.message === NOT_BUILT)
   }
@@ -400,6 +420,8 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
 
       {mode === 'student' && studentId && (
         <>
+          <QuietFail><CoinRain key={studentId} total={earned} loaded={mine.grantsLoaded} /></QuietFail>
+          {big && bigVoucher && <QuietFail key={big.id}><VoucherBig voucher={bigVoucher} menuName={voucherMenuName(bigVoucher, menus)} printing={big.printing} onClose={closeBig} /></QuietFail>}
           <Section no={2} title="코인 적립 신청" desc="받은 실물 코인 수를 적어 신청하면, 사장님이 코인을 받고 확인해 드려요." built={BUILT[2]} open={requestOpen} onToggle={setRequestOpen} folded={`신청 ${mine.requests.length}건 · 기다리는 중 ${mine.requests.filter((request) => request.status === 'pending').length}건`}>
             {requestLocked ? (
               <p className="live-message">{requestApproved ? '코인 적립 완료! 적립 신청은 한 번만 할 수 있어요.' : SHOP_TEXT.requested}</p>
@@ -449,10 +471,11 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
                   <div key={voucher.id} className={`gifticon ${voucher.status}`}>
                     <VoucherArt menuName={voucherMenuName(voucher, menus)} status={voucher.status} />
                     <StudentVoucherCard voucher={voucher} menuName={voucherMenuName(voucher, menus)} />
-                    <div className="gifticon-code">
+                    <div className="gifticon-code" onClick={voucher.status === 'issued' ? () => openBig(voucher.id) : undefined}>
                       <Barcode value={voucher.id} />
                       <small>{voucher.id}</small>
                       <span>{voucher.status === 'issued' ? SHOP_TEXT.showBarcode : voucher.status === 'used' ? SHOP_TEXT.used : SHOP_TEXT.cancelled}</span>
+                      {voucher.status === 'issued' && <button type="button" className="gifticon-zoom">바코드 크게 보기</button>}
                     </div>
                   </div>
                 ))}
@@ -551,7 +574,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
  * 주소 끝에 #ranking 을 붙이면 바로 이 화면으로 열립니다.
  */
 export function RankingBoard() {
-  const ranking = useRanking()
+  const { rows: ranking, loaded } = useRankingState()
   const built = BUILT[7]!
   const [first, second, third, ...rest] = ranking
   // 가운데가 1위가 되도록 [2위, 1위, 3위] 자리를 고정하고, 비어 있는 자리는 빈칸으로 둡니다.
@@ -566,6 +589,7 @@ export function RankingBoard() {
         </div>
         <div className="board-tags">
           <span className="board-live"><i aria-hidden="true" /> 실시간</span>
+          <QuietFail><RankCheer rows={ranking} loaded={loaded} /></QuietFail>
           <span className={`live-badge ${built ? 'done' : 'todo'}`}>{creditLabel(7, built)}</span>
         </div>
       </div>

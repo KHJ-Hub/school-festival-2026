@@ -69,14 +69,14 @@ function withStudent<T>(snapshot: QuerySnapshot<DocumentData>): T[] {
 // ───── 학생 본인 데이터 ─────
 
 export function useStudentData(studentId: string | null) {
-  const [data, setData] = useState<{ requests: CoinRequest[]; grants: CoinGrant[]; vouchers: StoredVoucher[] }>({ requests: [], grants: [], vouchers: [] })
+  const [data, setData] = useState<{ requests: CoinRequest[]; grants: CoinGrant[]; vouchers: StoredVoucher[]; grantsLoaded: boolean }>({ requests: [], grants: [], vouchers: [], grantsLoaded: false })
   useEffect(() => {
-    setData({ requests: [], grants: [], vouchers: [] })
+    setData({ requests: [], grants: [], vouchers: [], grantsLoaded: false })
     if (!studentId) return
     const base = ['students', studentId] as const
     const stop = [
       onSnapshot(collection(db, ...base, 'requests'), (snap) => setData((d) => ({ ...d, requests: withStudent<CoinRequest>(snap) })), () => undefined),
-      onSnapshot(collection(db, ...base, 'grants'), (snap) => setData((d) => ({ ...d, grants: withStudent<CoinGrant>(snap) })), () => undefined),
+      onSnapshot(collection(db, ...base, 'grants'), (snap) => setData((d) => ({ ...d, grants: withStudent<CoinGrant>(snap), grantsLoaded: !snap.metadata.fromCache })), () => undefined),
       onSnapshot(collection(db, ...base, 'vouchers'), (snap) => setData((d) => ({ ...d, vouchers: withStudent<StoredVoucher>(snap) })), () => undefined),
     ]
     return () => stop.forEach((unsubscribe) => unsubscribe())

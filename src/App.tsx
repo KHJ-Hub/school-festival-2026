@@ -17,6 +17,7 @@ import { enterStudent, isNicknameTaken, loadOwnAccount, removeStudentRecords, re
 import { ADMIN_EMAIL, auth } from './firebase'
 // 배정상회 레트로 테마: 다른 스타일을 덮어쓰도록 맨 마지막에 불러옵니다(디자인만 담당).
 import './retro.css'
+import './effects.css'
 
 /** 이 기기에서 마지막으로 들어온 학번(새로고침해도 다시 들어오기). 학번만 저장하고 이름은 저장하지 않습니다. */
 const ME_KEY = 'festival-me'
