@@ -156,15 +156,15 @@ export async function saveMenus(menus: StoreMenu[]): Promise<void> {
 // ───── 재고 품목 ─────
 
 /** 재고 품목(inventory/{품목id}): 모두 읽을 수 있고(품절 표시), 수량은 교환할 때 학생 기기가 규칙대로만 줄일 수 있습니다. */
-export function useInventory(): { items: StockItem[]; ready: boolean } {
+export function useInventory(enabled = true): { items: StockItem[]; ready: boolean } {
   const [state, setState] = useState<{ items: StockItem[]; ready: boolean }>({ items: [], ready: false })
-  useEffect(() => onSnapshot(collection(db, 'inventory'), (snap) => {
+  useEffect(() => !enabled ? undefined : onSnapshot(collection(db, 'inventory'), (snap) => {
     if (snap.metadata.fromCache && snap.empty) return
     const items = snap.docs
       .map((item) => ({ id: item.id, name: String(item.data().name ?? ''), qty: Number(item.data().qty ?? 0), order: Number(item.data().order ?? 0) }))
       .sort((a, b) => a.order - b.order)
     setState({ items, ready: true })
-  }, () => undefined), [])
+  }, () => undefined), [enabled])
   return state
 }
 
@@ -395,14 +395,18 @@ export async function enterStudent(
   }
 }
 
-/** 이 기기에 저장해 둔 학번이 여전히 내 계정인지 확인합니다(새로고침 후 자동으로 들어오기). */
-export async function loadOwnAccount(studentId: string): Promise<Account | null> {
+/**
+ * 이 기기에 저장해 둔 학번이 여전히 내 계정인지 확인합니다(새로고침 후 자동으로 들어오기).
+ * null = 내 계정이 아님, 'offline' = 인터넷이 불안해서 확인하지 못함(저장된 학번을 지우면 안 됨).
+ */
+export async function loadOwnAccount(studentId: string): Promise<Account | null | 'offline'> {
   try {
     const snap = await getDoc(doc(db, 'accounts', studentId))
     if (!snap.exists() || snap.data().uid !== auth.currentUser?.uid) return null
     return { studentId, name: snap.data().name, nickname: snap.data().nickname }
-  } catch {
-    return null
+  } catch (error) {
+    // 다른 기기로 옮겨 간 계정은 규칙이 읽기를 막습니다. 그 밖의 오류는 인터넷 문제입니다.
+    return (error as { code?: string }).code === 'permission-denied' ? null : 'offline'
   }
 }
 
