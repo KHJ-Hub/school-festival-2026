@@ -59,10 +59,29 @@ function App() {
   const admin = useAdminData(isAdmin)
 
   // 학생은 화면에 안 보이는 익명 로그인으로 기기마다 구분합니다. 운영진이 잠그면 다시 익명으로 돌아갑니다.
-  useEffect(() => onAuthStateChanged(auth, (next) => {
-    setUser(next)
-    if (!next) void signInAnonymously(auth).catch(() => undefined)
-  }), [])
+  // 접속이 막히면(인터넷 불안, 같은 와이파이에서 한꺼번에 접속) 안내를 띄우고 10초마다 다시 시도합니다.
+  const [connectFailed, setConnectFailed] = useState(false)
+  useEffect(() => {
+    let timer: number | undefined
+    const connect = () => {
+      window.clearTimeout(timer)
+      signInAnonymously(auth).catch(() => {
+        setConnectFailed(true)
+        timer = window.setTimeout(() => { if (!auth.currentUser) connect() }, 10_000)
+      })
+    }
+    const stop = onAuthStateChanged(auth, (next) => {
+      setUser(next)
+      if (next) {
+        window.clearTimeout(timer)
+        setConnectFailed(false)
+      } else connect()
+    })
+    return () => {
+      window.clearTimeout(timer)
+      stop()
+    }
+  }, [])
 
   // 새로고침 후: 이 기기에서 들어왔던 학번이 여전히 내 계정이면 자동으로 다시 들어옵니다.
   useEffect(() => {
@@ -70,6 +89,7 @@ function App() {
     const saved = readMe()
     if (!saved) return
     void loadOwnAccount(saved).then((account) => {
+      if (account === 'offline') return
       if (account) setMe(account)
       else writeMe(null)
     })
@@ -148,6 +168,7 @@ function App() {
         {!lab && mode === 'student' && (
           <>
             <VisitorSteps />
+            {connectFailed && !user && <p className="live-error" role="alert">연결이 잘 안 돼요. 와이파이를 끄고 데이터로 바꿔 보세요. 10초마다 저절로 다시 연결해요.</p>}
             {isAdmin ? (
               <div className="live-message" role="status">이 기기는 사장님(운영진)으로 로그인되어 있어요. 사장님 화면에서 잠그면 손님 화면을 쓸 수 있어요.</div>
             ) : (

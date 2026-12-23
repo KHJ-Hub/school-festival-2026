@@ -42,6 +42,7 @@ import { useFold } from './adminFold'
 import { redeemAtBooth } from './voucherUse'
 import { grantsForRanking } from './jobGrant'
 import { withTiedRanks } from './rankTies'
+import { readScanCode } from './scanCode'
 import { withStock, componentsText } from './stockRules'
 
 /**
@@ -230,9 +231,6 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
   const mine = useStudentData(studentId || null)
   const all = useAdminData(isAdmin)
   const { menus: menuList } = useMenus()
-  const { items: stockItems } = useInventory()
-  // 구성품 재고가 모자란 메뉴는 enabled를 false로 바꿔서, 1번 학생 함수와 화면이 그대로 "품절"로 다룹니다.
-  const menus = withStock(menuList, stockItems)
   const [amount, setAmount] = useState(3)
   const [requestOpen, setRequestOpen] = useState(true)
   const [exchangeOpen, setExchangeOpen] = useState(true)
@@ -255,6 +253,10 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
   const balance = safe(() => calculateCoinBalance(studentId, mine.grants, mine.vouchers), 0)
   // 취소되지 않은 교환권이 이미 한 장 있으면 더 바꿀 수 없습니다.
   const exchangedAll = mine.vouchers.filter((voucher) => voucher.status !== 'cancelled').length >= VOUCHERS_PER_STUDENT
+  // 재고는 아직 고를 수 있는 학생과 운영진만 실시간으로 봅니다(교환할 때마다 모든 폰이 다시 읽으면 하루 무료 읽기 한도를 금방 씁니다).
+  const { items: stockItems } = useInventory(isAdmin || (studentId !== '' && !exchangedAll))
+  // 구성품 재고가 모자란 메뉴는 enabled를 false로 바꿔서, 1번 학생 함수와 화면이 그대로 "품절"로 다룹니다. 교환을 마친 학생에게는 품절 표시가 필요 없습니다.
+  const menus = exchangedAll ? menuList : withStock(menuList, stockItems)
   // 교환을 마치면 간식 교환 카드를 자동으로 접어 줍니다.
   useEffect(() => {
     if (exchangedAll) setExchangeOpen(false)
@@ -346,7 +348,7 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
 
   /** 바코드 스캐너가 읽은 값(또는 직접 입력한 코드)으로 교환권을 찾아 자동으로 사용 처리합니다. */
   const scanVoucher = async (code: string) => {
-    const voucherId = code.trim().toUpperCase()
+    const voucherId = readScanCode(code)
     setScanCode('')
     const found = all.vouchers.find((voucher) => voucher.id === voucherId)
     if (!found) {
@@ -364,14 +366,17 @@ export function FestivalLive({ mode, me, isAdmin }: { mode: AppMode; me: Account
   const redeemVoucher = async (voucherId: string) => {
     setScanned((current) => (current ? { ...current, held: false } : current))
     const result = redeemAtBooth(all.vouchers, voucherId)
-    setScanned((current) => (current ? { ...current, outcome: { ok: result.ok, message: result.message } } : current))
+    // 서버에 저장된 다음에만 "✔ 사용 처리"를 보여 줍니다(두 계산대가 같은 교환권을 찍거나 인터넷이 끊겼을 때 상품을 두 번 주지 않게).
+    const show = (ok: boolean, text: string) => setScanned((current) => (current?.voucherId === voucherId ? { ...current, outcome: { ok, message: text } } : current))
     if (result.ok) {
       try {
         await saveVoucherUse(all.vouchers, result.vouchers)
       } catch {
+        show(false, '저장 안 됨 · 다시 스캔해 주세요')
         return report(6, SAVE_FAILED, false)
       }
     }
+    show(result.ok, result.message)
     report(6, result.message, false)
   }
 
